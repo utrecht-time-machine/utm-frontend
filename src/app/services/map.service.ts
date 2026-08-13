@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { ApplicationRef, EnvironmentInjector, Injectable } from '@angular/core';
 import mapboxgl, {
   LngLat,
   LngLatBounds,
@@ -9,7 +9,7 @@ import mapboxgl, {
 } from 'mapbox-gl';
 import { ApiService } from './api.service';
 import { GeoJSON } from 'geojson';
-import { BehaviorSubject, lastValueFrom } from 'rxjs';
+import { BehaviorSubject, combineLatest, lastValueFrom } from 'rxjs';
 import { MapLocation } from '../models/map-location';
 import { LocationDistanceFromCenter } from '../models/location-distance-from-center';
 import { NavigationEnd, Router } from '@angular/router';
@@ -30,6 +30,8 @@ import { FilterService } from './filter.service';
 import { FilterType } from '../models/filter-type.enum';
 import { OrganisationFilterService } from './organisation-filter.service';
 import { GeofenceOverlayService } from './geofence/geofence-overlay.service';
+import { MapOverlayService } from './map-overlay.service';
+import { MapLayersControl } from '../components/map-layers/map-layers.control';
 
 @Injectable({
   providedIn: 'root',
@@ -51,6 +53,11 @@ export class MapService {
 
   locationsClosestToCenter = new BehaviorSubject<LocationDistanceFromCenter[]>([]);
 
+  private readonly historicalOverlaySourceId = 'historical-overlay';
+  private readonly historicalOverlayLayerId = 'historical-overlay-layer';
+
+  private mapLayersControl: MapLayersControl | undefined;
+
   constructor(
     private apiService: ApiService,
     private utmRoutes: UtmRoutesService,
@@ -65,6 +72,9 @@ export class MapService {
     private filters: FilterService,
     private organisationFilter: OrganisationFilterService,
     private geofenceOverlay: GeofenceOverlayService,
+    private mapOverlay: MapOverlayService,
+    private environmentInjector: EnvironmentInjector,
+    private appRef: ApplicationRef,
   ) {
     this.allLocations.subscribe(() => {
       this.shownLocationPopup?.remove();
@@ -151,6 +161,41 @@ export class MapService {
     this.initRefreshOnThemeChange();
     this.initRefreshOnTimeChange();
     this.initRefreshOnOrganisationChange();
+    this.initHistoricalOverlaySync();
+  }
+
+  private initHistoricalOverlaySync() {
+    let previousSelectedId: string | undefined;
+
+    combineLatest([this.mapOverlay.selectedId, this.mapOverlay.opacity]).subscribe(
+      ([selectedId, opacity]) => {
+        if (!this.map) {
+          return;
+        }
+
+        const selectionChanged = selectedId !== previousSelectedId;
+
+        if (selectionChanged) {
+          this.applyHistoricalOverlayFromState();
+
+          if (selectedId) {
+            const selectedOption = this.mapOverlay.selectedOption;
+            if (selectedOption) {
+              this.map.flyTo({
+                center: selectedOption.center,
+                zoom: selectedOption.zoom,
+                essential: false,
+              });
+            }
+          }
+        } else {
+          // Only opacity changed
+          this.setHistoricalOverlayOpacity(opacity / 100);
+        }
+
+        previousSelectedId = selectedId;
+      },
+    );
   }
 
   add3DBuildingsLayer() {
@@ -198,6 +243,64 @@ export class MapService {
     );
   }
 
+  addHistoricalOverlay(tileUrlTemplate: string, opacity: number = 0.85) {
+    if (!this.map) {
+      return;
+    }
+
+    this.removeHistoricalOverlay();
+
+    this.map.addSource(this.historicalOverlaySourceId, {
+      type: 'raster',
+      tiles: [tileUrlTemplate],
+      tileSize: 256,
+    });
+
+    this.map.addLayer({
+      id: this.historicalOverlayLayerId,
+      type: 'raster',
+      source: this.historicalOverlaySourceId,
+      paint: {
+        'raster-opacity': opacity,
+      },
+    });
+  }
+
+  removeHistoricalOverlay() {
+    if (!this.map) {
+      return;
+    }
+
+    if (this.map.getLayer(this.historicalOverlayLayerId)) {
+      this.map.removeLayer(this.historicalOverlayLayerId);
+    }
+    if (this.map.getSource(this.historicalOverlaySourceId)) {
+      this.map.removeSource(this.historicalOverlaySourceId);
+    }
+  }
+
+  setHistoricalOverlayOpacity(opacity: number) {
+    if (!this.map?.getLayer(this.historicalOverlayLayerId)) {
+      return;
+    }
+
+    this.map.setPaintProperty(this.historicalOverlayLayerId, 'raster-opacity', opacity);
+  }
+
+  private applyHistoricalOverlayFromState() {
+    if (!this.map) {
+      return;
+    }
+
+    const selectedOption = this.mapOverlay.selectedOption;
+    if (!selectedOption) {
+      this.removeHistoricalOverlay();
+      return;
+    }
+
+    this.addHistoricalOverlay(selectedOption.tileUrlTemplate, this.mapOverlay.currentOpacity / 100);
+  }
+
   initMap() {
     // setTimeout(() => {
     //   this.showSpinner = true;
@@ -242,12 +345,22 @@ export class MapService {
         showUserLocation: true,
       }),
     );
+
+    this.mapLayersControl?.onRemove();
+    this.mapLayersControl = new MapLayersControl(
+      this.environmentInjector,
+      this.appRef,
+      this.routing,
+    );
+    this.map.addControl(this.mapLayersControl, 'bottom-left');
+
     this.map.scrollZoom.disable();
     this.map.dragRotate.disable();
     this.map.touchZoomRotate.disableRotation();
     this.map.on('click', () => {
       this.map?.scrollZoom.enable();
       this.filters.hide();
+      this.mapOverlay.hide();
     });
     this.map.on('movestart', () => {
       this.map?.scrollZoom.enable();
@@ -255,9 +368,11 @@ export class MapService {
     this.map.on('touchstart', () => {
       this.map?.scrollZoom.enable();
       this.filters.hide();
+      this.mapOverlay.hide();
     });
     this.map.on('dragstart', () => {
       this.filters.hide();
+      this.mapOverlay.hide();
     });
 
     this.map.on('style.load', () => {
@@ -266,6 +381,8 @@ export class MapService {
       if (this.map) {
         this.geofenceOverlay.attach(this.map);
       }
+
+      this.applyHistoricalOverlayFromState();
 
       if (this.routing.getSelectedView() === SelectedView.Locations) {
         this.addLocationsOnMap(false);

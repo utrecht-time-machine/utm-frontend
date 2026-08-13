@@ -72,5 +72,11 @@
   "sortAlphabeticalAsc": "Alfabetisch (A-Z)",
   "sortAlphabeticalDesc": "Alfabetisch (Z-A)",
   "sortDurationAsc": "Duur (kortste eerst)",
-  "sortDurationDesc": "Duur (langste eerst)"
+  "sortDurationDesc": "Duur (langste eerst)",
+  "mapLayers": "Kaartlagen",
+  "historicalMaps": "Historische kaarten",
+  "mapLayersPocNote": "PoC: voorbeeld historische kaartoverlays.",
+  "opacity": "Doorzichtigheid",
+  "hideOverlay": "Kaart verbergen",
+  "selected": "Geselecteerd"
 }

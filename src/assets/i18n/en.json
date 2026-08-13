@@ -71,5 +71,11 @@
   "sortAlphabeticalAsc": "Alphabetical (A-Z)",
   "sortAlphabeticalDesc": "Alphabetical (Z-A)",
   "sortDurationAsc": "Duration (shortest first)",
-  "sortDurationDesc": "Duration (longest first)"
+  "sortDurationDesc": "Duration (longest first)",
+  "mapLayers": "Layers",
+  "historicalMaps": "Historical maps",
+  "mapLayersPocNote": "PoC: sample historical map overlays.",
+  "opacity": "Opacity",
+  "hideOverlay": "Hide map",
+  "selected": "Selected"
 }

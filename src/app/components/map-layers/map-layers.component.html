@@ -1,0 +1,73 @@
+<div class="map-layers-container">
+  <button type="button" class="map-layers-toggle" (click)="onToggleClick()">
+    <img src="assets/ui/svg/map.svg" alt="" />
+    <span class="map-layers-toggle-label">{{ 'historicalMaps' | translate }}</span>
+  </button>
+
+  <div
+    class="map-layers-panel"
+    [@expandCollapse]="(mapOverlay.isShowing | async)?.toString()"
+    (click)="$event.stopPropagation()"
+  >
+    <button class="close-button" (click)="onClose($event)">
+      <img src="assets/ui/svg/close-circle.svg" alt="" />
+    </button>
+
+    <div class="map-layers-content">
+      <p class="poc-note">{{ 'mapLayersPocNote' | translate }}</p>
+
+      <ul class="overlay-list">
+        @for (option of mapOverlay.options; track option.id) {
+        <li
+          class="overlay-item"
+          [class.selected]="mapOverlay.isSelected(option.id)"
+          (click)="onSelect($event, option)"
+        >
+          <div class="overlay-item-header">
+            <span class="overlay-title">{{ option.title }}</span>
+            @if (mapOverlay.isSelected(option.id)) {
+            <span class="selected-check">
+              <img src="assets/ui/svg/tick-w.svg" [alt]="'selected' | translate" />
+            </span>
+            }
+          </div>
+          <p class="overlay-description">{{ option.description }}</p>
+          <div class="overlay-meta">
+            <span class="overlay-year">{{ option.year }}</span>
+            <span>
+              {{ 'source' | translate }}:
+              <a
+                [href]="option.sourceUrl"
+                target="_blank"
+                rel="noopener"
+                class="overlay-source-link"
+                (click)="$event.stopPropagation()"
+                >{{ option.source }}</a
+              >
+            </span>
+          </div>
+        </li>
+        }
+      </ul>
+
+      @if (mapOverlay.selectedOption) {
+      <div class="opacity-container" (click)="$event.stopPropagation()">
+        <div class="opacity-header">
+          <span>{{ 'opacity' | translate }}</span>
+          <span class="opacity-value">{{ mapOverlay.currentOpacity }}%</span>
+          <button class="clear-selection-button" (click)="onClearSelection($event)">
+            {{ 'hideOverlay' | translate }}
+          </button>
+        </div>
+        <mat-slider min="0" max="100" step="1">
+          <input
+            matSliderThumb
+            [value]="mapOverlay.currentOpacity"
+            (input)="onOpacityInput($event)"
+          />
+        </mat-slider>
+      </div>
+      }
+    </div>
+  </div>
+</div>
