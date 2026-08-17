@@ -75,7 +75,7 @@
   "sortDurationDesc": "Duur (langste eerst)",
   "mapLayers": "Kaartlagen",
   "historicalMaps": "Historische kaarten",
-  "mapLayersPocNote": "PoC: voorbeeld historische kaartoverlays.",
+  "mapLayersIntro": "Selecteer hieronder welke historische kaart je op de kaart wilt zien.",
   "opacity": "Doorzichtigheid",
   "hideOverlay": "Kaart verbergen",
   "selected": "Geselecteerd"

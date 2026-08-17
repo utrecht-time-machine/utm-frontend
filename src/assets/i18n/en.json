@@ -74,7 +74,7 @@
   "sortDurationDesc": "Duration (longest first)",
   "mapLayers": "Layers",
   "historicalMaps": "Historical maps",
-  "mapLayersPocNote": "PoC: sample historical map overlays.",
+  "mapLayersIntro": "Select which historical map you want to see on the map.",
   "opacity": "Opacity",
   "hideOverlay": "Hide map",
   "selected": "Selected"
