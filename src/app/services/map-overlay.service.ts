@@ -7,137 +7,129 @@ import { MapOverlayOption } from '../models/map-overlay-option';
 })
 export class MapOverlayService {
   readonly options: MapOverlayOption[] = [
-    this.buildOption({
-      id: 'poc-provinciekaart-1',
-      title: 'Provinciekaart Utrecht #1',
-      description:
-        'Ipsum qui voluptate nostrud deserunt nulla quis aute veniam aliqua nulla ad anim esse in. Eu laboris nulla commodo occaecat fugiat non aliqua occaecat irure anim consectetur deserunt voluptate.',
-      year: '1868',
-      source: 'Het Utrechts Archief',
-      annotationUrl: 'https://annotations.allmaps.org/images/b60adc9df1d07791',
-      center: [4.4769, 51.9174],
-      zoom: 13,
-    }),
-    this.buildOption({
-      id: 'poc-provinciekaart-2',
-      title: 'Provinciekaart Utrecht #2',
-      description:
-        'Proident adipisicing reprehenderit sint adipisicing fugiat aliquip fugiat est aute veniam. Irure nostrud commodo elit anim nulla quis velit in sint quis.',
-      year: '1905',
-      source: 'Het Utrechts Archief',
-      annotationUrl: 'https://annotations.allmaps.org/images/220483467c5db09b',
+    {
+      id: 'plan-van-philippine',
+      title: 'Plan van Philippine met het nieuwe project',
+      description: '',
+      year: '1751',
+      source: 'UB Utrecht, Bijzondere Collecties',
+      sourceUrl:
+        'https://www.oldmapsonline.org/en/maps/249703db-7526-5e0c-9b7e-e74ad5ce255b?gid=bc927200-6326-5b6e-93d8-55e7ad9eb5ba&year=1751#position=14.7887/51.28046/3.75927',
+      tileUrlTemplate:
+        'https://wmts.oldmapsonline.org/maps/bc927200-6326-5b6e-93d8-55e7ad9eb5ba/2023-10-11T15:20:22.268Z/{z}/{x}/{y}.png?key=4O8GcdknuPBgjmpWUUOu',
+      center: [3.75927, 51.28046],
+      zoom: 16,
+    },
+    {
+      id: 'plattegrond-rotterdam',
+      title: 'Plattegrond van Rotterdam',
+      description: '',
+      year: '1920',
+      source: 'Stadsarchief Rotterdam',
+      sourceUrl: 'https://hdl.handle.net/21.12133/F2626C1B9B624E11A11196410967A03D',
+      tileUrlTemplate: `https://allmaps.xyz/{z}/{x}/{y}.png?url=${encodeURIComponent(
+        'https://annotations.allmaps.org/images/027f15a0b6eb4d28',
+      )}`,
       center: [4.4784, 51.9159],
       zoom: 13,
-    }),
-    this.buildOption({
+    },
+    {
       id: 'poc-provinciekaart-3',
       title: 'Provinciekaart Utrecht #3',
       description:
         'Ipsum qui voluptate nostrud deserunt nulla quis aute veniam aliqua nulla ad anim esse in. Eu laboris nulla commodo occaecat fugiat non aliqua occaecat irure anim consectetur deserunt voluptate.',
       year: '1937',
       source: 'Het Utrechts Archief',
-      annotationUrl: 'https://annotations.allmaps.org/images/b60adc9df1d07791',
+      sourceUrl: 'TODO',
+      tileUrlTemplate: 'TODO',
       center: [4.4769, 51.9174],
       zoom: 13,
-    }),
-    this.buildOption({
+    },
+    {
       id: 'poc-stadskaart-1',
       title: 'Stadskaart Utrecht #1',
       description:
         'Proident adipisicing reprehenderit sint adipisicing fugiat aliquip fugiat est aute veniam. Irure nostrud commodo elit anim nulla quis velit in sint quis.',
       year: '1832',
       source: 'Het Utrechts Archief',
-      annotationUrl: 'https://annotations.allmaps.org/images/220483467c5db09b',
+      sourceUrl: 'TODO',
+      tileUrlTemplate: 'TODO',
       center: [4.4784, 51.9159],
       zoom: 13,
-    }),
-    this.buildOption({
+    },
+    {
       id: 'poc-stadskaart-2',
       title: 'Stadskaart Utrecht #2',
       description:
         'Ipsum qui voluptate nostrud deserunt nulla quis aute veniam aliqua nulla ad anim esse in. Eu laboris nulla commodo occaecat fugiat non aliqua occaecat irure anim consectetur deserunt voluptate.',
       year: '1874',
       source: 'Het Utrechts Archief',
-      annotationUrl: 'https://annotations.allmaps.org/images/b60adc9df1d07791',
+      sourceUrl: 'TODO',
+      tileUrlTemplate: 'TODO',
       center: [4.4769, 51.9174],
       zoom: 13,
-    }),
-    this.buildOption({
+    },
+    {
       id: 'poc-stadskaart-3',
       title: 'Stadskaart Utrecht #3',
       description:
         'Proident adipisicing reprehenderit sint adipisicing fugiat aliquip fugiat est aute veniam. Irure nostrud commodo elit anim nulla quis velit in sint quis.',
       year: '1898',
       source: 'Het Utrechts Archief',
-      annotationUrl: 'https://annotations.allmaps.org/images/220483467c5db09b',
+      sourceUrl: 'TODO',
+      tileUrlTemplate: 'TODO',
       center: [4.4784, 51.9159],
       zoom: 13,
-    }),
-    this.buildOption({
+    },
+    {
       id: 'poc-stadskaart-4',
       title: 'Stadskaart Utrecht #4',
       description:
         'Ipsum qui voluptate nostrud deserunt nulla quis aute veniam aliqua nulla ad anim esse in. Eu laboris nulla commodo occaecat fugiat non aliqua occaecat irure anim consectetur deserunt voluptate.',
       year: '1912',
       source: 'Het Utrechts Archief',
-      annotationUrl: 'https://annotations.allmaps.org/images/b60adc9df1d07791',
+      sourceUrl: 'TODO',
+      tileUrlTemplate: 'TODO',
       center: [4.4769, 51.9174],
       zoom: 13,
-    }),
-    this.buildOption({
+    },
+    {
       id: 'poc-stadskaart-5',
       title: 'Stadskaart Utrecht #5',
       description:
         'Proident adipisicing reprehenderit sint adipisicing fugiat aliquip fugiat est aute veniam. Irure nostrud commodo elit anim nulla quis velit in sint quis.',
       year: '1929',
       source: 'Het Utrechts Archief',
-      annotationUrl: 'https://annotations.allmaps.org/images/220483467c5db09b',
+      sourceUrl: 'TODO',
+      tileUrlTemplate: 'TODO',
       center: [4.4784, 51.9159],
       zoom: 13,
-    }),
-    this.buildOption({
+    },
+    {
       id: 'poc-stadskaart-6',
       title: 'Stadskaart Utrecht #6',
       description:
         'Ipsum qui voluptate nostrud deserunt nulla quis aute veniam aliqua nulla ad anim esse in. Eu laboris nulla commodo occaecat fugiat non aliqua occaecat irure anim consectetur deserunt voluptate.',
       year: '1951',
       source: 'Het Utrechts Archief',
-      annotationUrl: 'https://annotations.allmaps.org/images/b60adc9df1d07791',
+      sourceUrl: 'TODO',
+      tileUrlTemplate: 'TODO',
       center: [4.4769, 51.9174],
       zoom: 13,
-    }),
-    this.buildOption({
+    },
+    {
       id: 'poc-stadskaart-7',
       title: 'Stadskaart Utrecht #7',
       description:
         'Proident adipisicing reprehenderit sint adipisicing fugiat aliquip fugiat est aute veniam. Irure nostrud commodo elit anim nulla quis velit in sint quis.',
       year: '1968',
       source: 'Het Utrechts Archief',
-      annotationUrl: 'https://annotations.allmaps.org/images/220483467c5db09b',
+      sourceUrl: 'TODO',
+      tileUrlTemplate: 'TODO',
       center: [4.4784, 51.9159],
       zoom: 13,
-    }),
+    },
   ];
-
-  private buildOption(option: {
-    id: string;
-    title: string;
-    description: string;
-    year: string;
-    source: string;
-    annotationUrl: string;
-    center: [number, number];
-    zoom: number;
-  }): MapOverlayOption {
-    const { annotationUrl, ...rest } = option;
-    const encodedAnnotationUrl = encodeURIComponent(annotationUrl);
-
-    return {
-      ...rest,
-      tileUrlTemplate: `https://allmaps.xyz/{z}/{x}/{y}.png?url=${encodedAnnotationUrl}`,
-      sourceUrl: `https://viewer.allmaps.org/?url=${encodedAnnotationUrl}`,
-    };
-  }
 
   private _isShowing = new BehaviorSubject<boolean>(false);
   isShowing = this._isShowing.asObservable();
