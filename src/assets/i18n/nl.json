@@ -78,5 +78,7 @@
   "mapLayersIntro": "Selecteer hieronder welke oude kaart je op de kaart wilt zien.",
   "opacity": "Doorzichtigheid",
   "hideOverlay": "Kaart verbergen",
-  "selected": "Geselecteerd"
+  "selected": "Geselecteerd",
+  "provinceMaps": "Provinciekaarten",
+  "cityMaps": "Stadskaarten"
 }

@@ -9,3 +9,14 @@ export interface MapOverlayOption {
   center: [number, number];
   zoom: number;
 }
+
+export interface MapOverlayHeading {
+  type: 'heading';
+  title: string;
+}
+
+export interface MapOverlayOptionEntry extends MapOverlayOption {
+  type: 'option';
+}
+
+export type MapOverlayEntry = MapOverlayHeading | MapOverlayOptionEntry;

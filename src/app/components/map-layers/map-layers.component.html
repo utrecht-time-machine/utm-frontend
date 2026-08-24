@@ -17,37 +17,41 @@
       <p class="poc-note">{{ 'mapLayersIntro' | translate }}</p>
 
       <ul class="overlay-list">
-        @for (option of mapOverlay.options; track option.id) {
+        @for (entry of mapOverlay.entries; track $index) { @if (entry.type === 'heading') {
+        <li class="overlay-heading">
+          <h3>{{ entry.title | translate }}</h3>
+        </li>
+        } @else {
         <li
           class="overlay-item"
-          [class.selected]="mapOverlay.isSelected(option.id)"
-          (click)="onSelect($event, option)"
+          [class.selected]="mapOverlay.isSelected(entry.id)"
+          (click)="onSelect($event, entry)"
         >
           <div class="overlay-item-header">
-            <span class="overlay-title">{{ option.title }}</span>
-            @if (mapOverlay.isSelected(option.id)) {
+            <span class="overlay-title">{{ entry.title }}</span>
+            @if (mapOverlay.isSelected(entry.id)) {
             <span class="selected-check">
               <img src="assets/ui/svg/tick-w.svg" [alt]="'selected' | translate" />
             </span>
             }
           </div>
-          <p class="overlay-description">{{ option.description }}</p>
+          <p class="overlay-description">{{ entry.description }}</p>
           <div class="overlay-meta">
-            <span class="overlay-year">{{ option.year }}</span>
+            <span class="overlay-year">{{ entry.year }}</span>
             <span>
               {{ 'source' | translate }}:
               <a
-                [href]="option.sourceUrl"
+                [href]="entry.sourceUrl"
                 target="_blank"
                 rel="noopener"
                 class="overlay-source-link"
                 (click)="$event.stopPropagation()"
-                >{{ option.source }}</a
+                >{{ entry.source }}</a
               >
             </span>
           </div>
         </li>
-        }
+        } }
       </ul>
 
       @if (mapOverlay.selectedOption) {

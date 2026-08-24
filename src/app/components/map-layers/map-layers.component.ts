@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 import { trigger, transition, style, animate, state } from '@angular/animations';
 import { MapOverlayService } from '../../services/map-overlay.service';
-import { MapOverlayOption } from '../../models/map-overlay-option';
+import { MapOverlayOptionEntry } from '../../models/map-overlay-option';
 
 @Component({
   selector: 'app-map-layers',
@@ -48,7 +48,7 @@ export class MapLayersComponent {
     this.mapOverlay.hide();
   }
 
-  onSelect($event: MouseEvent, option: MapOverlayOption) {
+  onSelect($event: MouseEvent, option: MapOverlayOptionEntry) {
     $event.stopPropagation();
     this.mapOverlay.select(option.id);
   }
