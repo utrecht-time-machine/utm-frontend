@@ -256,14 +256,32 @@ export class MapService {
       tileSize: 256,
     });
 
-    this.map.addLayer({
-      id: this.historicalOverlayLayerId,
-      type: 'raster',
-      source: this.historicalOverlaySourceId,
-      paint: {
-        'raster-opacity': opacity,
+    const layerIds = [
+      'route_line',
+      'stops-marker',
+      'stops-marker-labels',
+      'clusters',
+      'cluster-count',
+      'unclustered-point',
+      'unclustered-point-label',
+    ];
+
+    let firstLayerId = undefined;
+    if (this.map) {
+      firstLayerId = layerIds.find(layerId => this.map?.getLayer(layerId));
+    }
+
+    this.map.addLayer(
+      {
+        id: this.historicalOverlayLayerId,
+        type: 'raster',
+        source: this.historicalOverlaySourceId,
+        paint: {
+          'raster-opacity': opacity,
+        },
       },
-    });
+      firstLayerId,
+    );
   }
 
   removeHistoricalOverlay() {
