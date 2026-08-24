@@ -73,8 +73,8 @@
   "sortDurationAsc": "Duration (shortest first)",
   "sortDurationDesc": "Duration (longest first)",
   "mapLayers": "Layers",
-  "historicalMaps": "Historical maps",
-  "mapLayersIntro": "Select which historical map you want to see on the map.",
+  "historicalMaps": "Old maps",
+  "mapLayersIntro": "Select which old map you want to see on the map.",
   "opacity": "Opacity",
   "hideOverlay": "Hide map",
   "selected": "Selected"

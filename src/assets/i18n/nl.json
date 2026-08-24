@@ -74,8 +74,8 @@
   "sortDurationAsc": "Duur (kortste eerst)",
   "sortDurationDesc": "Duur (langste eerst)",
   "mapLayers": "Kaartlagen",
-  "historicalMaps": "Historische kaarten",
-  "mapLayersIntro": "Selecteer hieronder welke historische kaart je op de kaart wilt zien.",
+  "historicalMaps": "Oude kaarten",
+  "mapLayersIntro": "Selecteer hieronder welke oude kaart je op de kaart wilt zien.",
   "opacity": "Doorzichtigheid",
   "hideOverlay": "Kaart verbergen",
   "selected": "Geselecteerd"
