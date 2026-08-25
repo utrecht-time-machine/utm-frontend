@@ -114,6 +114,8 @@
 
     <preference name="scheme" value="app" />
     <preference name="hostname" value="localhost" />
+    <preference name="BackgroundColor" value="#fe003e" />
+    <preference name="StatusBarBackgroundColor" value="#fe003e" />
     <!--    NSLocationAlwaysAndWhenInUseUsageDescription-->
 
     <edit-config target="NSLocationWhenInUseUsageDescription" file="*-Info.plist" mode="merge">
