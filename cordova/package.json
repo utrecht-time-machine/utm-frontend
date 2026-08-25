@@ -12,9 +12,9 @@
   ],
   "author": "Utrecht Time Machine",
   "devDependencies": {
-    "cordova-android": "^15.0.0",
+    "cordova-android": "^15.1.0",
     "cordova-browser": "^7.0.0",
-    "cordova-ios": "^8.0.0",
+    "cordova-ios": "^8.1.1",
     "cordova-plugin-device": "^3.0.0",
     "cordova-plugin-geolocation": "^4.1.0",
     "cordova-plugin-itsappusesnonexemptencryption": "^0.1.0",
@@ -23,8 +23,8 @@
   "cordova": {
     "platforms": [
       "browser",
-      "ios",
-      "android"
+      "android",
+      "ios"
     ],
     "plugins": {
       "cordova-plugin-geolocation": {},
