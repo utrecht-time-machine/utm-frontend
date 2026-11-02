@@ -9,7 +9,7 @@
             <h1 [innerHtml]="locationDetails?.title"></h1>
             <!-- <h3>{{ locationDetails?.address }}</h3> -->
             @if (locationDetails?.head) {
-            <h3>{{ locationDetails?.head }}</h3>
+            <h3 [innerHTML]="locationDetails?.head"></h3>
             }
           </div>
           <div class="photo-hold">
@@ -57,7 +57,7 @@
             <h1 [innerHtml]="locationDetails?.title"></h1>
 
             @if (locationDetails?.head) {
-            <h3>{{ locationDetails?.head }}</h3>
+            <h3 [innerHTML]="locationDetails?.head"></h3>
             }
             <!-- <h3
               *ngIf="
