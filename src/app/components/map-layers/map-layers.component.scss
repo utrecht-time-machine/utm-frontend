@@ -182,8 +182,13 @@
     color: #555;
   }
 
+  .overlay-source {
+    margin-left: auto;
+    text-align: right;
+  }
+
   .overlay-source-link {
-    color: var(--red);
+    color: inherit;
     text-decoration: underline;
 
     &:hover {
