@@ -328,12 +328,14 @@ export class MapService {
 
     mapboxgl.accessToken = environment.mapboxAccessToken;
 
-    const maxRandomXOffset = 0.002222;
-    const maxRandomYOffset = 0.000833;
+    const centerLatitude = 52.09081968448307;
+    const centerLongitude = 5.121326259448728;
+    const maxRandomXOffset = 0.006128;
+    const maxRandomYOffset = 0.003775;
     const randomCenter: LngLatLike = [
-      5.12 + Math.random() * maxRandomXOffset,
-      52.09 + Math.random() * maxRandomYOffset,
-    ]; //[5.122222, 52.090833];
+      centerLongitude + (Math.random() * 2 - 1) * maxRandomXOffset,
+      centerLatitude + (Math.random() * 2 - 1) * maxRandomYOffset,
+    ];
     this.map = new mapboxgl.Map({
       container: 'mapbox',
       // style: 'mapbox://styles/utrechttimemachine/cm7944mn7000001sh3fhy9lwh',
