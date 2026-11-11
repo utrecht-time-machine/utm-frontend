@@ -147,19 +147,18 @@ export class MapOverlayService {
       center: [5.1174103, 52.0928699],
       zoom: 9,
     },
-    // TODO: Replace with another map
-    // {
-    //   type: 'option',
-    //   id: 'sleeswijks-kaart-van-utrecht',
-    //   title: "Sleeswijk's kaart van Utrecht, J. Smulders",
-    //   description: '',
-    //   year: '1920',
-    //   source: 'UB Vrije Universiteit Amsterdam',
-    //   sourceUrl: 'http://imagebase.ubvu.vu.nl/getobj.php?ppn=382037863',
-    //   tileUrlTemplate: 'https://allmaps.xyz/images/df7e67fbbd7abb4c/{z}/{x}/{y}@2x.png',
-    //   center: [5.1174103, 52.0928699],
-    //   zoom: 9,
-    // },
+    {
+      type: 'option',
+      id: 'sleeswijks-kaart-van-utrecht',
+      title: 'Kaart van Utrecht: voor wandelaars, wielrijders en automobilisten, J.A. Sleeswijk',
+      description: '',
+      year: '1930',
+      source: 'UB Utrecht',
+      sourceUrl: 'https://objects.library.uu.nl/reader/20.500.14918-310893?lan=en&page=1',
+      tileUrlTemplate: 'https://allmaps.xyz/images/357a1e2e99b3258b/{z}/{x}/{y}@2x.png',
+      center: [5.1174103, 52.0928699],
+      zoom: 9,
+    },
   ];
 
   get options(): MapOverlayOption[] {
