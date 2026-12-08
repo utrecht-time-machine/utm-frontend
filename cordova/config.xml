@@ -28,6 +28,8 @@
   <access origin="https://*.google.com" />
   <access origin="https://*.utrechttimemachine.nl" />
   <access origin="https://*.mapbox.com" />
+  <access origin="https://data.hualab.nl" />
+  <access origin="https://*.archieven.nl" />
 
   <preference name="FadeSplashScreen" value="true" />
   <preference name="permissions" value="none" />
