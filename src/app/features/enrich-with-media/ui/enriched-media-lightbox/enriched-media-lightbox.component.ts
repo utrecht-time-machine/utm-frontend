@@ -121,8 +121,10 @@ export class EnrichedMediaLightboxComponent implements OnInit {
       return;
     }
     if (event.key === 'ArrowLeft') {
+      event.preventDefault();
       this.scrollPrev();
     } else if (event.key === 'ArrowRight') {
+      event.preventDefault();
       this.scrollNext();
     }
   }
@@ -130,6 +132,7 @@ export class EnrichedMediaLightboxComponent implements OnInit {
   onThumbnailsWheel(event: WheelEvent): void {
     if (Math.abs(event.deltaY) > Math.abs(event.deltaX)) {
       this.thumbnailStrip().nativeElement.scrollLeft += event.deltaY;
+      event.preventDefault();
     }
   }
 
