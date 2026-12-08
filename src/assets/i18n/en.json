@@ -84,5 +84,12 @@
   "carouselPrevious": "Previous",
   "carouselNext": "Next",
   "carouselPagination": "Page navigation",
-  "carouselGoToPage": "Go to page {{page}}"
+  "carouselGoToPage": "Go to page {{page}}",
+  "enrichedMediaTitle": "Photos and videos",
+  "enrichedMediaDescription": "Photos and videos around this location are retrieved automatically from partner datasets.",
+  "enrichedMediaCountOne": "{{count}} photo or video",
+  "enrichedMediaCountOther": "{{count}} photos and videos",
+  "enrichedMediaCarouselLabel": "Photos and videos nearby",
+  "enrichedMediaPhoto": "Photo",
+  "enrichedMediaVideo": "Video"
 }

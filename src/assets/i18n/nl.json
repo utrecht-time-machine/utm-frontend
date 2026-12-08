@@ -85,5 +85,12 @@
   "carouselPrevious": "Vorige",
   "carouselNext": "Volgende",
   "carouselPagination": "Paginanavigatie",
-  "carouselGoToPage": "Ga naar pagina {{page}}"
+  "carouselGoToPage": "Ga naar pagina {{page}}",
+  "enrichedMediaTitle": "Beeldmateriaal",
+  "enrichedMediaDescription": "Foto's en video's rondom deze locatie worden automatisch opgehaald uit datasets van partners.",
+  "enrichedMediaCountOne": "{{count}} foto of video",
+  "enrichedMediaCountOther": "{{count}} foto's en video's",
+  "enrichedMediaCarouselLabel": "Beeldmateriaal in de buurt",
+  "enrichedMediaPhoto": "Foto",
+  "enrichedMediaVideo": "Video"
 }

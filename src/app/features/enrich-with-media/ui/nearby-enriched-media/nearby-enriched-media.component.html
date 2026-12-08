@@ -1,0 +1,45 @@
+@if (nearby().cards.length > 0) {
+<section class="nearby-media" aria-labelledby="nearby-media-title">
+  <header class="nearby-media-head">
+    <h2 id="nearby-media-title">{{ 'enrichedMediaTitle' | translate }}</h2>
+    <span class="nearby-media-count">{{
+      'enrichedMediaCount' | pluralKey : nearby().total | translate : { count: countText() }
+    }}</span>
+  </header>
+  <p class="nearby-media-description">{{ 'enrichedMediaDescription' | translate }}</p>
+  <app-carousel [label]="'enrichedMediaCarouselLabel' | translate">
+    @for (card of nearby().cards; track card.key) {
+    <div class="nearby-media-slide">
+      <a
+        class="media-card"
+        draggable="false"
+        target="_blank"
+        rel="noopener noreferrer"
+        [href]="card.permalink"
+        [attr.aria-label]="(typeKey(card.ref) | translate) + (card.title ? ': ' + card.title : '')"
+      >
+        <div class="media-card-head" [class.is-video]="card.ref.type === 'video'">
+          <div class="media-card-image">
+            @if (isThumbnailFailed(card.key)) {
+            <app-enriched-media-placeholder></app-enriched-media-placeholder>
+            } @else {
+            <img
+              loading="lazy"
+              draggable="false"
+              alt=""
+              [src]="card.thumbnailUrl"
+              (error)="onThumbnailError(card.key)"
+            />
+            }
+          </div>
+          @if (card.year) {
+          <span class="media-card-year">{{ card.year }}</span>
+          }
+        </div>
+        <span class="media-card-title" [title]="card.title">{{ card.title }}</span>
+      </a>
+    </div>
+    }
+  </app-carousel>
+</section>
+}
