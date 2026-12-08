@@ -1,6 +1,7 @@
 import { Component, DestroyRef, computed, inject, input, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { Observable, from, of, startWith, switchMap } from 'rxjs';
+import { PlatformService } from '../../../../services/platform.service';
 import { CarouselComponent } from '../../../../components/carousel/carousel.component';
 import { EnrichedMediaService } from '../../data/enriched-media.service';
 import { EnrichedMediaRef, enrichedMediaKey } from '../../data/enriched-media.models';
@@ -38,6 +39,7 @@ export class NearbyEnrichedMediaComponent {
 
   private readonly media = inject(EnrichedMediaService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly platform = inject(PlatformService);
   private readonly lightbox = inject(EnrichedMediaLightboxService);
   private readonly carousel = viewChild(CarouselComponent);
   private readonly failedThumbnails = signal<ReadonlySet<string>>(new Set());
@@ -76,7 +78,12 @@ export class NearbyEnrichedMediaComponent {
   }
 
   private load(coords: { lat: number; lng: number } | undefined): Observable<NearbyMedia> {
-    if (!coords || !Number.isFinite(coords.lat) || !Number.isFinite(coords.lng)) {
+    if (
+      !this.platform.isBrowser() ||
+      !coords ||
+      !Number.isFinite(coords.lat) ||
+      !Number.isFinite(coords.lng)
+    ) {
       return of(NO_MEDIA);
     }
     this.lightbox.close();
