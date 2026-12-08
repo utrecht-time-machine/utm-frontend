@@ -71,6 +71,15 @@ export class CarouselComponent implements AfterViewInit, OnDestroy {
     this.embla?.scrollTo(index);
   }
 
+  scrollToSlide(index: number): void {
+    const snap = this.embla
+      ?.internalEngine()
+      .slideRegistry.findIndex(slides => slides.includes(index));
+    if (snap !== undefined && snap >= 0) {
+      this.embla?.scrollTo(snap);
+    }
+  }
+
   private sync(): void {
     const embla = this.embla;
     if (embla) {
