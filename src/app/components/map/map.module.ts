@@ -21,6 +21,7 @@ import { RouteNotificationsToggleComponent } from './route-notifications-toggle/
 import { DebugLogComponent } from '../debug-log/debug-log.component';
 import { IphoneAudioWarningComponent } from './iphone-audio-warning/iphone-audio-warning.component';
 import { MapLayersModule } from '../map-layers/map-layers.module';
+import { EnrichWithMediaModule } from '../../features/enrich-with-media/enrich-with-media.module';
 
 @NgModule({
   declarations: [MapComponent, SelectedItemComponent, SelectedRouteComponent, RouteStepsComponent],
@@ -44,6 +45,7 @@ import { MapLayersModule } from '../map-layers/map-layers.module';
     DebugLogComponent,
     IphoneAudioWarningComponent,
     MapLayersModule,
+    EnrichWithMediaModule,
   ],
 })
 export class MapModule {}
