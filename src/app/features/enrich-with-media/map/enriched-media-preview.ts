@@ -143,7 +143,10 @@ export class EnrichedMediaPreview {
 
     const element = document.createElement('div');
     element.className = 'enriched-media-preview-thumbnail';
-    element.style.backgroundImage = `url("${thumbnail.image.src}")`;
+    const image = thumbnail.image.cloneNode() as HTMLImageElement;
+    image.className = 'enriched-media-preview-image';
+    image.draggable = false;
+    element.append(image);
     if (location.count > 1) {
       const badge = document.createElement('div');
       badge.className = 'enriched-media-preview-badge';
