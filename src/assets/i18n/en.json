@@ -80,5 +80,9 @@
   "selected": "Selected",
   "provinceMaps": "Province maps",
   "cityMaps": "City maps",
-  "noPreviewAvailable": "No preview available"
+  "noPreviewAvailable": "No preview available",
+  "carouselPrevious": "Previous",
+  "carouselNext": "Next",
+  "carouselPagination": "Page navigation",
+  "carouselGoToPage": "Go to page {{page}}"
 }

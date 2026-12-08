@@ -1,0 +1,116 @@
+app-carousel {
+  --carousel-slide-size: 50%;
+  --carousel-gap: 8px;
+
+  display: block;
+
+  .carousel-viewport {
+    overflow: hidden;
+    outline-offset: 4px;
+  }
+
+  .carousel-container {
+    display: flex;
+    align-items: flex-start;
+    margin-left: calc(var(--carousel-gap) * -1);
+    touch-action: pan-y pinch-zoom;
+  }
+
+  .carousel-container > * {
+    flex: 0 0 var(--carousel-slide-size);
+    min-width: 0;
+    padding-left: var(--carousel-gap);
+    user-select: none;
+  }
+
+  .carousel-controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    margin-top: 0.75rem;
+  }
+
+  .carousel-buttons {
+    display: flex;
+    gap: 0.5rem;
+  }
+
+  .carousel-arrow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    padding: 0;
+    border: 0;
+    border-radius: 6px;
+    background-color: #222;
+    color: #fff;
+    cursor: pointer;
+
+    &:hover:not(:disabled) {
+      background-color: #000;
+    }
+
+    &:disabled {
+      opacity: 0.3;
+      cursor: default;
+    }
+
+    &:focus-visible {
+      outline: 2px solid #333;
+      outline-offset: 2px;
+    }
+
+    svg {
+      display: block;
+      width: 1rem;
+      height: 1rem;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+  }
+
+  .carousel-dots {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.5rem;
+
+    button {
+      width: 0.55rem;
+      height: 0.55rem;
+      padding: 0;
+      background: #ddd;
+      border: 0;
+      border-radius: 50%;
+      cursor: pointer;
+
+      &.active {
+        background: #333;
+      }
+
+      &:focus-visible {
+        outline: 2px solid #333;
+        outline-offset: 3px;
+      }
+    }
+  }
+
+  @media only screen and (min-width: 601px) {
+    --carousel-slide-size: 25%;
+    --carousel-gap: 12px;
+  }
+
+  @media only screen and (min-width: 1200px) {
+    --carousel-slide-size: 20%;
+  }
+
+  @media only screen and (min-width: 1600px) {
+    --carousel-slide-size: calc(100% / 6);
+  }
+}

@@ -1,0 +1,49 @@
+<div
+  #viewport
+  class="carousel-viewport"
+  role="region"
+  aria-roledescription="carousel"
+  tabindex="0"
+  [attr.aria-label]="label"
+  (keydown.arrowLeft)="scrollPrev()"
+  (keydown.arrowRight)="scrollNext()"
+>
+  <div class="carousel-container">
+    <ng-content></ng-content>
+  </div>
+</div>
+@if (snaps().length > 1) {
+<div class="carousel-controls">
+  <div class="carousel-buttons">
+    <button
+      type="button"
+      class="carousel-arrow"
+      [attr.aria-label]="'carouselPrevious' | translate"
+      [disabled]="!canScrollPrev()"
+      (click)="scrollPrev()"
+    >
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6" /></svg>
+    </button>
+    <button
+      type="button"
+      class="carousel-arrow"
+      [attr.aria-label]="'carouselNext' | translate"
+      [disabled]="!canScrollNext()"
+      (click)="scrollNext()"
+    >
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6" /></svg>
+    </button>
+  </div>
+  <div class="carousel-dots" role="group" [attr.aria-label]="'carouselPagination' | translate">
+    @for (snap of snaps(); track $index) {
+    <button
+      type="button"
+      [class.active]="selectedIndex() === $index"
+      [attr.aria-current]="selectedIndex() === $index ? 'true' : null"
+      [attr.aria-label]="'carouselGoToPage' | translate : { page: $index + 1 }"
+      (click)="scrollTo($index)"
+    ></button>
+    }
+  </div>
+</div>
+}

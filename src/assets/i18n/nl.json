@@ -81,5 +81,9 @@
   "selected": "Geselecteerd",
   "provinceMaps": "Provinciekaarten",
   "cityMaps": "Stadskaarten",
-  "noPreviewAvailable": "Geen voorbeeld beschikbaar"
+  "noPreviewAvailable": "Geen voorbeeld beschikbaar",
+  "carouselPrevious": "Vorige",
+  "carouselNext": "Volgende",
+  "carouselPagination": "Paginanavigatie",
+  "carouselGoToPage": "Ga naar pagina {{page}}"
 }
