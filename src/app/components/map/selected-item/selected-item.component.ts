@@ -19,6 +19,7 @@ import { ImageService } from 'src/app/services/image.service';
 export class SelectedItemComponent {
   @Input() locationDetails: LocationDetails | undefined;
   readMoreIsShown = false;
+  readonly failedStoryPhotos = new Set<string>();
 
   constructor(
     public router: Router,

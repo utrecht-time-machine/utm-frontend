@@ -18,6 +18,6 @@ import { PanZoomDirective } from './ui/pan-zoom/pan-zoom.directive';
     PanZoomDirective,
   ],
   imports: [CommonModule, TranslateModule, CarouselModule, PluralKeyModule],
-  exports: [NearbyEnrichedMediaComponent],
+  exports: [NearbyEnrichedMediaComponent, EnrichedMediaPlaceholderComponent],
 })
 export class EnrichWithMediaModule {}

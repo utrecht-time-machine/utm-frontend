@@ -109,6 +109,9 @@
             >
               <div class="head has-video-{{ storyHasVideoIcon(story) ? '1' : '0' }}">
                 <div>
+                  @if (!story?.photo || failedStoryPhotos.has(story.photo)) {
+                  <app-enriched-media-placeholder></app-enriched-media-placeholder>
+                  } @else {
                   <img
                     loading="lazy"
                     [src]="
@@ -118,7 +121,9 @@
                         story?.license
                       )
                     "
+                    (error)="failedStoryPhotos.add(story.photo)"
                   />
+                  }
                 </div>
               </div>
               <div class="core">
