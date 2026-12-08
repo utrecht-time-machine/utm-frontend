@@ -32,6 +32,9 @@ import { OrganisationFilterService } from './organisation-filter.service';
 import { GeofenceOverlayService } from './geofence/geofence-overlay.service';
 import { MapOverlayService } from './map-overlay.service';
 import { MapLayersControl } from '../components/map-layers/map-layers.control';
+import { ENRICHED_MEDIA_DOTS_LAYER_ID } from '../features/enrich-with-media/map/enriched-media-dots-layer';
+import { EnrichedMediaMapService } from '../features/enrich-with-media/map/enriched-media-map.service';
+import { MAP_CONTENT_LAYER_IDS } from './map-layer-ids';
 
 @Injectable({
   providedIn: 'root',
@@ -75,6 +78,7 @@ export class MapService {
     private mapOverlay: MapOverlayService,
     private environmentInjector: EnvironmentInjector,
     private appRef: ApplicationRef,
+    private enrichedMediaMap: EnrichedMediaMapService,
   ) {
     this.allLocations.subscribe(() => {
       this.shownLocationPopup?.remove();
@@ -256,15 +260,7 @@ export class MapService {
       tileSize: 256,
     });
 
-    const layerIds = [
-      'route_line',
-      'stops-marker',
-      'stops-marker-labels',
-      'clusters',
-      'cluster-count',
-      'unclustered-point',
-      'unclustered-point-label',
-    ];
+    const layerIds = [ENRICHED_MEDIA_DOTS_LAYER_ID, ...MAP_CONTENT_LAYER_IDS];
 
     let firstLayerId = undefined;
     if (this.map) {
@@ -403,6 +399,9 @@ export class MapService {
       }
 
       this.applyHistoricalOverlayFromState();
+      if (this.map) {
+        this.enrichedMediaMap.attach(this.map);
+      }
 
       if (this.routing.getSelectedView() === SelectedView.Locations) {
         this.addLocationsOnMap(false);
@@ -647,6 +646,7 @@ export class MapService {
       );
     });
 
+    this.enrichedMediaMap.restack();
     this.fitMapToRouteBounds();
   }
 
@@ -957,6 +957,8 @@ export class MapService {
         'text-halo-width': 2,
       },
     });
+
+    this.enrichedMediaMap.restack();
 
     if (hideLocations) {
       this.hideLocationsOnMap();
