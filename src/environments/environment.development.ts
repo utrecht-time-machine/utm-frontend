@@ -21,6 +21,16 @@ export const environment = {
   mediaItemAudioExtensions: ['.mp3', '.ogg'],
   mediaItemYouTubePrefixToReplace: ['https://www.youtube.com/watch?v=', 'https://youtu.be/'],
   mediaItemYouTubeEmbedUrl: 'https://youtube.com/embed/',
+  enrichedMediaSources: {
+    hua: {
+      photoSparqlUrl: 'https://data.hualab.nl/sparql/beeldbank',
+      filmSparqlUrl: 'https://data.hualab.nl/sparql/film',
+      thumbnailBaseUrl: 'https://proxy.archieven.nl/thumb/39/',
+      downloadBaseUrl: 'https://proxy.archieven.nl/download/39/',
+      permalinkBaseUrl: 'https://hetutrechtsarchief.nl/collectie/',
+      videoBaseUrl: 'https://proxy.archieven.nl/mp4/39/',
+    },
+  },
   mapboxAccessToken:
     'pk.eyJ1IjoidXRyZWNodHRpbWVtYWNoaW5lIiwiYSI6ImNtNzk1aWZ4ZDAxb3UycXNienh5bngwcXkifQ.WtfuJZJcWBWX11FlwKz7Hw',
   liveSearchUrl:
