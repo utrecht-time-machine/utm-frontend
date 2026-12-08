@@ -8,6 +8,7 @@ import { TranslateModule } from '@ngx-translate/core';
 import { ClearFiltersButtonComponent } from './clear-filters-button/clear-filters-button.component';
 import { ActiveFiltersBadgeComponent } from './active-filters-badge/active-filters-badge.component';
 import { OrganisationFilterModule } from './filter/organisation-filter/organisation-filter.module';
+import { EnrichedMediaFilterModule } from './filter/enriched-media-filter/enriched-media-filter.module';
 
 @NgModule({
   declarations: [FiltersComponent, ClearFiltersButtonComponent, ActiveFiltersBadgeComponent],
@@ -18,6 +19,7 @@ import { OrganisationFilterModule } from './filter/organisation-filter/organisat
     FiltersHeaderComponent,
     TranslateModule,
     OrganisationFilterModule,
+    EnrichedMediaFilterModule,
   ],
   exports: [FiltersComponent],
 })

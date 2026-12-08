@@ -5,6 +5,7 @@ import { OrganisationFilterService } from 'src/app/services/organisation-filter.
 import { OrganisationService } from 'src/app/services/organisation.service';
 import { ThemeService } from 'src/app/services/theme.service';
 import { TimeService } from 'src/app/services/time.service';
+import { EnrichedMediaMapService } from 'src/app/features/enrich-with-media/map/enriched-media-map.service';
 
 @Component({
   selector: 'app-clear-filters-button',
@@ -18,12 +19,18 @@ export class ClearFiltersButtonComponent implements OnInit {
     public themes: ThemeService,
     public filters: FilterService,
     public organisationFilter: OrganisationFilterService,
+    private enrichedMediaMap: EnrichedMediaMapService,
   ) {}
 
   ngOnInit(): void {}
 
   hasActiveFilters(): boolean {
-    return this.time.isActive() || this.themes.isActive() || this.organisationFilter.isActive();
+    return (
+      this.time.isActive() ||
+      this.themes.isActive() ||
+      this.organisationFilter.isActive() ||
+      !this.enrichedMediaMap.visible()
+    );
   }
 
   clearFilters($event: MouseEvent) {
@@ -31,6 +38,7 @@ export class ClearFiltersButtonComponent implements OnInit {
     this.time.setToDefaultRange();
     this.themes.clearSelection();
     this.organisationFilter.clearSelection();
+    this.enrichedMediaMap.setVisible(true);
 
     setTimeout(() => {
       this.filters.hide();

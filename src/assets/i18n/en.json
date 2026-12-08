@@ -102,5 +102,6 @@
   "enrichedMediaLicense": "License:",
   "enrichedMediaApproximatePrefix": "c.",
   "enrichedMediaViewPhotoAtSource": "View at Het Utrechts Archief",
-  "enrichedMediaViewVideoAtSource": "View video at Het Utrechts Archief"
+  "enrichedMediaViewVideoAtSource": "View video at Het Utrechts Archief",
+  "enrichedMediaShowOnMap": "Show photos and videos on the map"
 }

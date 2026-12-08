@@ -1,0 +1,15 @@
+<app-filter
+  [title]="'enrichedMediaTitle' | translate"
+  [icon]="'assets/ui/svg/image.svg'"
+  [isActive]="!enrichedMediaMap.visible()"
+>
+  <div class="enriched-media-checkbox">
+    <mat-checkbox
+      [checked]="enrichedMediaMap.visible()"
+      (change)="enrichedMediaMap.setVisible($event.checked)"
+      [disableRipple]="true"
+    >
+      {{ 'enrichedMediaShowOnMap' | translate }}
+    </mat-checkbox>
+  </div>
+</app-filter>

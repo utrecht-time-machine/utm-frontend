@@ -103,5 +103,6 @@
   "enrichedMediaLicense": "Licentie:",
   "enrichedMediaApproximatePrefix": "ca.",
   "enrichedMediaViewPhotoAtSource": "Bekijk bij Het Utrechts Archief",
-  "enrichedMediaViewVideoAtSource": "Bekijk video bij Het Utrechts Archief"
+  "enrichedMediaViewVideoAtSource": "Bekijk video bij Het Utrechts Archief",
+  "enrichedMediaShowOnMap": "Toon beeldmateriaal op de kaart"
 }
