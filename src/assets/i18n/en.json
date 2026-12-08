@@ -79,5 +79,6 @@
   "hideOverlay": "Hide map",
   "selected": "Selected",
   "provinceMaps": "Province maps",
-  "cityMaps": "City maps"
+  "cityMaps": "City maps",
+  "noPreviewAvailable": "No preview available"
 }

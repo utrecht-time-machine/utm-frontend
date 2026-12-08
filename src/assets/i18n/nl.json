@@ -80,5 +80,6 @@
   "hideOverlay": "Kaart verbergen",
   "selected": "Geselecteerd",
   "provinceMaps": "Provinciekaarten",
-  "cityMaps": "Stadskaarten"
+  "cityMaps": "Stadskaarten",
+  "noPreviewAvailable": "Geen voorbeeld beschikbaar"
 }
