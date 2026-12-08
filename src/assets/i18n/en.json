@@ -91,5 +91,16 @@
   "enrichedMediaCountOther": "{{count}} photos and videos",
   "enrichedMediaCarouselLabel": "Photos and videos nearby",
   "enrichedMediaPhoto": "Photo",
-  "enrichedMediaVideo": "Video"
+  "enrichedMediaVideo": "Video",
+  "enrichedMediaClose": "Close (Esc)",
+  "enrichedMediaLightboxLabel": "Photos and videos in full screen",
+  "enrichedMediaSlideLabel": "{{current}} of {{total}}",
+  "enrichedMediaGoToSlide": "Go to {{current}} of {{total}}",
+  "enrichedMediaAllMedia": "All photos and videos",
+  "enrichedMediaPlayVideo": "Play video",
+  "enrichedMediaVideoError": "This video cannot be played. View it at Het Utrechts Archief.",
+  "enrichedMediaLicense": "License:",
+  "enrichedMediaApproximatePrefix": "c.",
+  "enrichedMediaViewPhotoAtSource": "View at Het Utrechts Archief",
+  "enrichedMediaViewVideoAtSource": "View video at Het Utrechts Archief"
 }
