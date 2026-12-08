@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, signal } from '@angular/core';
 import mapboxgl from 'mapbox-gl';
 import { MAP_CONTENT_LAYER_IDS, MAP_MARKER_LAYER_IDS } from '../../../services/map-layer-ids';
 import {
@@ -16,7 +16,7 @@ import { THUMBNAILS_MIN_ZOOM } from './zoom-levels';
 export class EnrichedMediaMapService {
   private map?: mapboxgl.Map;
   private layer?: EnrichedMediaMapLayer;
-  private visible = true;
+  readonly visible = signal(true);
   private generation = 0;
 
   constructor(
@@ -39,7 +39,7 @@ export class EnrichedMediaMapService {
   }
 
   setVisible(visible: boolean): void {
-    this.visible = visible;
+    this.visible.set(visible);
     void this.refresh();
   }
 
@@ -48,7 +48,7 @@ export class EnrichedMediaMapService {
     this.layer?.destroy();
     this.layer = undefined;
     const map = this.map;
-    if (!map || !this.visible) {
+    if (!map || !this.visible()) {
       return;
     }
     const locations = await this.media.getLocations().catch(error => {
