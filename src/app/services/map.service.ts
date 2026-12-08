@@ -34,6 +34,7 @@ import { MapOverlayService } from './map-overlay.service';
 import { MapLayersControl } from '../components/map-layers/map-layers.control';
 import { ENRICHED_MEDIA_DOTS_LAYER_ID } from '../features/enrich-with-media/map/enriched-media-dots-layer';
 import { EnrichedMediaMapService } from '../features/enrich-with-media/map/enriched-media-map.service';
+import { CITY_CENTER } from './map-constants';
 import { MAP_CONTENT_LAYER_IDS } from './map-layer-ids';
 
 @Injectable({
@@ -324,8 +325,7 @@ export class MapService {
 
     mapboxgl.accessToken = environment.mapboxAccessToken;
 
-    const centerLatitude = 52.09081968448307;
-    const centerLongitude = 5.121326259448728;
+    const [centerLongitude, centerLatitude] = CITY_CENTER;
     const maxRandomXOffset = 0.006128;
     const maxRandomYOffset = 0.003775;
     const randomCenter: LngLatLike = [

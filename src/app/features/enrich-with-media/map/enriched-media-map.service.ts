@@ -1,12 +1,12 @@
 import { Injectable, signal } from '@angular/core';
 import mapboxgl from 'mapbox-gl';
+import { CITY_CENTER } from '../../../services/map-constants';
 import { MAP_CONTENT_LAYER_IDS, MAP_MARKER_LAYER_IDS } from '../../../services/map-layer-ids';
 import { EnrichedMediaLocation, EnrichedMediaRef } from '../data/enriched-media.models';
 import { EnrichedMediaService } from '../data/enriched-media.service';
 import { EnrichedMediaLightboxService } from '../ui/enriched-media-lightbox/enriched-media-lightbox.service';
 import { EnrichedMediaMapLayer } from './enriched-media-map-layer';
-import { THUMBNAILS_MIN_ZOOM } from './zoom-levels';
-
+import { DOTS_MIN_ZOOM, THUMBNAILS_MIN_ZOOM } from './zoom-levels';
 
 @Injectable({ providedIn: 'root' })
 export class EnrichedMediaMapService {
@@ -36,6 +36,9 @@ export class EnrichedMediaMapService {
 
   setVisible(visible: boolean): void {
     this.visible.set(visible);
+    if (visible && this.map && this.map.getZoom() < DOTS_MIN_ZOOM) {
+      this.map.easeTo({ center: CITY_CENTER, zoom: DOTS_MIN_ZOOM });
+    }
     void this.refresh();
   }
 
