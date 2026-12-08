@@ -37,7 +37,7 @@ export class ActiveFiltersBadgeComponent implements OnInit {
       this.time.isActive(),
       this.theme.isActive(),
       this.organisationFilter.isActive(),
-      !this.enrichedMediaMap.visible(),
+      this.enrichedMediaMap.visible(),
     ].filter(active => active).length;
   }
 

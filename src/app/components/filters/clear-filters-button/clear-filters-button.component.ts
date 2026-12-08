@@ -29,7 +29,7 @@ export class ClearFiltersButtonComponent implements OnInit {
       this.time.isActive() ||
       this.themes.isActive() ||
       this.organisationFilter.isActive() ||
-      !this.enrichedMediaMap.visible()
+      this.enrichedMediaMap.visible()
     );
   }
 
@@ -38,7 +38,7 @@ export class ClearFiltersButtonComponent implements OnInit {
     this.time.setToDefaultRange();
     this.themes.clearSelection();
     this.organisationFilter.clearSelection();
-    this.enrichedMediaMap.setVisible(true);
+    this.enrichedMediaMap.setVisible(false);
 
     setTimeout(() => {
       this.filters.hide();
