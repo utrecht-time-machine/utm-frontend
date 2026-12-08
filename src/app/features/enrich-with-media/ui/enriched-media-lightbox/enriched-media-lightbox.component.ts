@@ -5,6 +5,7 @@ import {
   NgZone,
   afterNextRender,
   Component,
+  Injector,
   OnInit,
   inject,
   signal,
@@ -24,6 +25,7 @@ import {
 export interface EnrichedMediaLightboxData {
   items: EnrichedMediaRef[];
   startIndex: number;
+  allItems?: Promise<EnrichedMediaRef[]>;
 }
 
 interface LightboxEntry {
@@ -47,17 +49,15 @@ export class EnrichedMediaLightboxComponent implements OnInit {
   private readonly media = inject(EnrichedMediaService);
   private readonly zone = inject(NgZone);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly injector = inject(Injector);
   private readonly viewport = viewChild.required<ElementRef<HTMLElement>>('viewport');
   private readonly thumbnailStrip = viewChild.required<ElementRef<HTMLElement>>('thumbnailStrip');
   private readonly requestedDetails = new Set<string>();
   private embla?: EmblaCarouselType;
   private thumbnailsPositioned = false;
+  private destroyed = false;
 
-  readonly entries: LightboxEntry[] = this.data.items.map(ref => ({
-    ref,
-    key: enrichedMediaKey(ref),
-    thumbnailUrl: this.media.thumbnailUrl(ref),
-  }));
+  readonly entries = signal<LightboxEntry[]>(this.data.items.map(ref => this.toEntry(ref)));
   readonly selectedIndex = signal(this.data.startIndex);
   readonly summaries = signal<ReadonlyMap<string, EnrichedMediaSummary>>(new Map());
   readonly details = signal<ReadonlyMap<string, EnrichedMediaDetails>>(new Map());
@@ -74,14 +74,17 @@ export class EnrichedMediaLightboxComponent implements OnInit {
         takeUntilDestroyed(),
       )
       .subscribe(() => this.close());
-    this.destroyRef.onDestroy(() => this.embla?.destroy());
+    this.destroyRef.onDestroy(() => {
+      this.destroyed = true;
+      this.embla?.destroy();
+    });
   }
 
   ngOnInit(): void {
-    this.media
-      .getSummaries(this.data.items)
-      .then(summaries => this.summaries.set(summaries))
-      .catch(error => console.error('Could not load enriched media summaries', error));
+    this.loadSummaries(this.data.items);
+    this.data.allItems
+      ?.then(items => this.showAllItems(items))
+      .catch(error => console.error('Could not load enriched media items', error));
   }
 
   close(): void {
@@ -127,12 +130,43 @@ export class EnrichedMediaLightboxComponent implements OnInit {
   onThumbnailsWheel(event: WheelEvent): void {
     if (Math.abs(event.deltaY) > Math.abs(event.deltaX)) {
       this.thumbnailStrip().nativeElement.scrollLeft += event.deltaY;
-      event.preventDefault();
     }
   }
 
   onThumbnailError(key: string): void {
     this.failedThumbnails.update(failed => new Set(failed).add(key));
+  }
+
+  private toEntry(ref: EnrichedMediaRef): LightboxEntry {
+    return { ref, key: enrichedMediaKey(ref), thumbnailUrl: this.media.thumbnailUrl(ref) };
+  }
+
+  private loadSummaries(refs: EnrichedMediaRef[]): void {
+    this.media
+      .getSummaries(refs)
+      .then(loaded => this.summaries.update(summaries => new Map([...summaries, ...loaded])))
+      .catch(error => console.error('Could not load enriched media summaries', error));
+  }
+
+  private showAllItems(items: EnrichedMediaRef[]): void {
+    if (this.destroyed) {
+      return;
+    }
+    const current = this.entries()[this.selectedIndex()];
+    const refs = items.some(ref => enrichedMediaKey(ref) === current.key)
+      ? items
+      : [current.ref, ...items];
+    const startIndex = refs.findIndex(ref => enrichedMediaKey(ref) === current.key);
+    this.entries.set(refs.map(ref => this.toEntry(ref)));
+    this.selectedIndex.set(startIndex);
+    this.loadSummaries(refs);
+    afterNextRender(
+      () => {
+        this.embla?.reInit({ startIndex });
+        this.onSelect();
+      },
+      { injector: this.injector },
+    );
   }
 
   private initCarousel(): void {
@@ -167,7 +201,7 @@ export class EnrichedMediaLightboxComponent implements OnInit {
   }
 
   private loadDetails(index: number): void {
-    const entry = this.entries[index];
+    const entry = this.entries()[index];
     if (!entry || this.requestedDetails.has(entry.key)) {
       return;
     }

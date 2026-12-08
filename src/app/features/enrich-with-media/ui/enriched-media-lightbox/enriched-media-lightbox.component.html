@@ -1,6 +1,6 @@
 <div class="lightbox">
   <div class="lightbox-bar">
-    <div class="lightbox-nav" [class.single]="entries.length < 2">
+    <div class="lightbox-nav" [class.single]="entries().length < 2">
       <button
         type="button"
         class="lightbox-icon-button lightbox-nav-button"
@@ -11,13 +11,13 @@
         <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6" /></svg>
       </button>
       <span class="lightbox-counter" aria-live="polite">
-        {{ selectedIndex() + 1 }} / {{ entries.length }}
+        {{ selectedIndex() + 1 }} / {{ entries().length }}
       </span>
       <button
         type="button"
         class="lightbox-icon-button lightbox-nav-button"
         [attr.aria-label]="'carouselNext' | translate"
-        [disabled]="selectedIndex() === entries.length - 1"
+        [disabled]="selectedIndex() === entries().length - 1"
         (click)="scrollNext()"
       >
         <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6" /></svg>
@@ -35,11 +35,11 @@
   <div class="lightbox-stage">
     <div #viewport class="lightbox-viewport">
       <div class="lightbox-container">
-        @for (entry of entries; track entry.key; let i = $index) {
+        @for (entry of entries(); track entry.key; let i = $index) {
         <app-enriched-media-slide
           role="group"
           [attr.aria-label]="
-            'enrichedMediaSlideLabel' | translate : { current: i + 1, total: entries.length }
+            'enrichedMediaSlideLabel' | translate : { current: i + 1, total: entries().length }
           "
           [item]="entry.ref"
           [summary]="summaries().get(entry.key)"
@@ -52,7 +52,7 @@
         }
       </div>
     </div>
-    @if (entries.length > 1) {
+    @if (entries().length > 1) {
     <button
       type="button"
       class="lightbox-icon-button lightbox-arrow lightbox-arrow-prev"
@@ -66,7 +66,7 @@
       type="button"
       class="lightbox-icon-button lightbox-arrow lightbox-arrow-next"
       [attr.aria-label]="'carouselNext' | translate"
-      [disabled]="selectedIndex() === entries.length - 1"
+      [disabled]="selectedIndex() === entries().length - 1"
       (click)="scrollNext()"
     >
       <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6" /></svg>
@@ -77,13 +77,13 @@
   <div
     #thumbnailStrip
     class="lightbox-thumbnails"
-    [class.single]="entries.length < 2"
+    [class.single]="entries().length < 2"
     role="group"
     [attr.aria-label]="'enrichedMediaAllMedia' | translate"
     (wheel)="onThumbnailsWheel($event)"
   >
     <div class="lightbox-thumbnails-container">
-      @for (entry of entries; track entry.key; let i = $index) {
+      @for (entry of entries(); track entry.key; let i = $index) {
       <button
         type="button"
         class="lightbox-thumbnail"
@@ -91,7 +91,7 @@
         [attr.aria-current]="i === selectedIndex() ? 'true' : null"
         [attr.tabindex]="i === selectedIndex() ? 0 : -1"
         [attr.aria-label]="
-          'enrichedMediaGoToSlide' | translate : { current: i + 1, total: entries.length }
+          'enrichedMediaGoToSlide' | translate : { current: i + 1, total: entries().length }
         "
         (click)="scrollTo(i)"
       >

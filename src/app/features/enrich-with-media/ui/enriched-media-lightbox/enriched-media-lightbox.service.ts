@@ -14,12 +14,16 @@ export class EnrichedMediaLightboxService {
   private readonly translate = inject(TranslateService);
   private ref?: DialogRef<number, EnrichedMediaLightboxComponent>;
 
-  open(items: EnrichedMediaRef[], startIndex = 0): Observable<number | undefined> {
+  open(
+    items: EnrichedMediaRef[],
+    startIndex = 0,
+    allItems?: Promise<EnrichedMediaRef[]>,
+  ): Observable<number | undefined> {
     this.close();
     const ref = this.dialog.open<number, EnrichedMediaLightboxData, EnrichedMediaLightboxComponent>(
       EnrichedMediaLightboxComponent,
       {
-        data: { items, startIndex },
+        data: { items, startIndex, allItems },
         width: '100%',
         height: '100%',
         maxWidth: '100%',

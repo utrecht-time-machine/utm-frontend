@@ -1,11 +1,7 @@
 import { Injectable, signal } from '@angular/core';
 import mapboxgl from 'mapbox-gl';
 import { MAP_CONTENT_LAYER_IDS, MAP_MARKER_LAYER_IDS } from '../../../services/map-layer-ids';
-import {
-  EnrichedMediaLocation,
-  EnrichedMediaRef,
-  enrichedMediaKey,
-} from '../data/enriched-media.models';
+import { EnrichedMediaLocation, EnrichedMediaRef } from '../data/enriched-media.models';
 import { EnrichedMediaService } from '../data/enriched-media.service';
 import { EnrichedMediaLightboxService } from '../ui/enriched-media-lightbox/enriched-media-lightbox.service';
 import { EnrichedMediaMapLayer } from './enriched-media-map-layer';
@@ -60,24 +56,12 @@ export class EnrichedMediaMapService {
         minThumbnailZoom: THUMBNAILS_MIN_ZOOM,
         beforeLayerIds: MAP_CONTENT_LAYER_IDS,
         avoidLayerIds: MAP_MARKER_LAYER_IDS,
-        open: (location, shown) => void this.open(location, shown),
+        open: (location, shown) => this.open(location, shown),
       });
     }
   }
 
-  private async open(location: EnrichedMediaLocation, shown?: EnrichedMediaRef): Promise<void> {
-    try {
-      const items = await this.media.getLocationItems(location);
-      const shownKey = shown && enrichedMediaKey(shown);
-      this.lightbox.open(
-        items,
-        Math.max(
-          0,
-          items.findIndex(item => enrichedMediaKey(item) === shownKey),
-        ),
-      );
-    } catch (error) {
-      console.error('Could not load enriched media items', error);
-    }
+  private open(location: EnrichedMediaLocation, shown?: EnrichedMediaRef): void {
+    this.lightbox.open([shown ?? location.previewRef], 0, this.media.getLocationItems(location));
   }
 }
