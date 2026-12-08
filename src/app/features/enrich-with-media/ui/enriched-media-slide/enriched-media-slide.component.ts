@@ -26,7 +26,7 @@ const FULL_IMAGE_DISTANCE = 1;
   selector: 'app-enriched-media-slide',
   templateUrl: './enriched-media-slide.component.html',
   styleUrls: ['./enriched-media-slide.component.scss'],
-  host: { '(scroll)': 'onScroll()' },
+  host: { '(scroll)': 'onScroll()', '[attr.inert]': 'active() ? null : ""' },
   standalone: false,
 })
 export class EnrichedMediaSlideComponent {

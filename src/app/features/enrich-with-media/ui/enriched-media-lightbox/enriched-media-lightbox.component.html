@@ -89,6 +89,7 @@
         class="lightbox-thumbnail"
         [class.active]="i === selectedIndex()"
         [attr.aria-current]="i === selectedIndex() ? 'true' : null"
+        [attr.tabindex]="i === selectedIndex() ? 0 : -1"
         [attr.aria-label]="
           'enrichedMediaGoToSlide' | translate : { current: i + 1, total: entries.length }
         "
