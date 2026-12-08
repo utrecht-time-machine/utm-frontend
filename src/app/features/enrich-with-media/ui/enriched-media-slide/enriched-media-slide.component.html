@@ -1,0 +1,77 @@
+<div class="slide-media">
+  @if (renderMedia()) {
+  <div
+    class="slide-zoom"
+    [appPanZoom]="active() && !isVideo()"
+    (zoomedChange)="zoomedChange.emit($event)"
+  >
+    @if (!thumbnailFailed()) {
+    <img
+      class="slide-image"
+      draggable="false"
+      [src]="thumbnailUrl()"
+      [alt]="summary()?.title ?? ''"
+      (error)="thumbnailFailed.set(true)"
+    />
+    } @else if (!fullLoaded()) {
+    <app-enriched-media-placeholder class="slide-placeholder"></app-enriched-media-placeholder>
+    } @if (showFull()) {
+    <img
+      class="slide-image slide-image-full"
+      draggable="false"
+      [class.loaded]="fullLoaded()"
+      [src]="fullUrl()"
+      [alt]="summary()?.title ?? ''"
+      (load)="fullLoaded.set(true)"
+      (error)="fullFailed.set(true)"
+    />
+    }
+  </div>
+  } @if (isVideo()) { @if (videoUrl(); as url) {
+  <video
+    class="slide-video"
+    controls
+    autoplay
+    playsinline
+    [src]="url"
+    (error)="onVideoError()"
+  ></video>
+  } @else {
+  <button
+    type="button"
+    class="slide-play"
+    [attr.aria-label]="'enrichedMediaPlayVideo' | translate"
+    (click)="play()"
+  >
+    <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" /></svg>
+  </button>
+  } @if (videoFailed()) {
+  <p class="slide-video-error" role="alert">{{ 'enrichedMediaVideoError' | translate }}</p>
+  } }
+</div>
+
+<div class="slide-info">
+  @if (date()) {
+  <p class="slide-date">{{ date() }}</p>
+  }
+  <h2>{{ summary()?.title || (typeKey() | translate) }}</h2>
+  @if (details()?.creator) {
+  <p class="slide-creator">{{ details()?.creator }}</p>
+  } @if (showDescription()) {
+  <p class="slide-description">{{ details()?.description }}</p>
+  } @if (details()?.license; as license) {
+  <p class="slide-license">
+    {{ 'enrichedMediaLicense' | translate }}
+    @if (license.url) {
+    <a [href]="license.url" target="_blank" rel="noopener noreferrer">{{ license.label }}</a>
+    } @else {
+    <span>{{ license.label }}</span>
+    }
+  </p>
+  }
+  <a class="slide-source" [href]="permalink()" target="_blank" rel="noopener noreferrer">
+    {{
+      (isVideo() ? 'enrichedMediaViewVideoAtSource' : 'enrichedMediaViewPhotoAtSource') | translate
+    }}
+  </a>
+</div>

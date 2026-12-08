@@ -4,10 +4,17 @@ import { TranslateModule } from '@ngx-translate/core';
 import { CarouselModule } from '../../components/carousel/carousel.module';
 import { PluralKeyModule } from '../../pipes/plural-key.module';
 import { EnrichedMediaPlaceholderComponent } from './ui/enriched-media-placeholder/enriched-media-placeholder.component';
+import { EnrichedMediaSlideComponent } from './ui/enriched-media-slide/enriched-media-slide.component';
 import { NearbyEnrichedMediaComponent } from './ui/nearby-enriched-media/nearby-enriched-media.component';
+import { PanZoomDirective } from './ui/pan-zoom/pan-zoom.directive';
 
 @NgModule({
-  declarations: [EnrichedMediaPlaceholderComponent, NearbyEnrichedMediaComponent],
+  declarations: [
+    EnrichedMediaPlaceholderComponent,
+    EnrichedMediaSlideComponent,
+    NearbyEnrichedMediaComponent,
+    PanZoomDirective,
+  ],
   imports: [CommonModule, TranslateModule, CarouselModule, PluralKeyModule],
   exports: [NearbyEnrichedMediaComponent],
 })
