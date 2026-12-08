@@ -1,8 +1,10 @@
-import { Component, computed, inject, input, signal } from '@angular/core';
-import { toObservable, toSignal } from '@angular/core/rxjs-interop';
+import { Component, DestroyRef, computed, inject, input, signal, viewChild } from '@angular/core';
+import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { Observable, from, of, startWith, switchMap } from 'rxjs';
+import { CarouselComponent } from '../../../../components/carousel/carousel.component';
 import { EnrichedMediaService } from '../../data/enriched-media.service';
 import { EnrichedMediaRef, enrichedMediaKey } from '../../data/enriched-media.models';
+import { EnrichedMediaLightboxService } from '../enriched-media-lightbox/enriched-media-lightbox.service';
 
 const NEARBY_RADIUS_METERS = 150;
 const NEARBY_LIMIT = 100;
@@ -14,16 +16,16 @@ export interface NearbyMediaCard {
   title: string;
   year: string;
   thumbnailUrl: string;
-  permalink: string;
 }
 
 interface NearbyMedia {
+  refs: EnrichedMediaRef[];
   cards: NearbyMediaCard[];
   total: number;
   hasMore: boolean;
 }
 
-const NO_MEDIA: NearbyMedia = { cards: [], total: 0, hasMore: false };
+const NO_MEDIA: NearbyMedia = { refs: [], cards: [], total: 0, hasMore: false };
 
 @Component({
   selector: 'app-nearby-enriched-media',
@@ -35,6 +37,9 @@ export class NearbyEnrichedMediaComponent {
   readonly coords = input<{ lat: number; lng: number } | undefined>();
 
   private readonly media = inject(EnrichedMediaService);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly lightbox = inject(EnrichedMediaLightboxService);
+  private readonly carousel = viewChild(CarouselComponent);
   private readonly failedThumbnails = signal<ReadonlySet<string>>(new Set());
 
   readonly nearby = toSignal(
@@ -42,6 +47,21 @@ export class NearbyEnrichedMediaComponent {
     { initialValue: NO_MEDIA },
   );
   readonly countText = computed(() => `${this.nearby().total}${this.nearby().hasMore ? '+' : ''}`);
+
+  constructor() {
+    this.destroyRef.onDestroy(() => this.lightbox.close());
+  }
+
+  open(index: number): void {
+    this.lightbox
+      .open(this.nearby().refs, index)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(lastIndex => {
+        if (lastIndex !== undefined) {
+          this.carousel()?.scrollToSlide(Math.min(lastIndex, this.nearby().cards.length - 1));
+        }
+      });
+  }
 
   isThumbnailFailed(key: string): boolean {
     return this.failedThumbnails().has(key);
@@ -59,6 +79,7 @@ export class NearbyEnrichedMediaComponent {
     if (!coords || !Number.isFinite(coords.lat) || !Number.isFinite(coords.lng)) {
       return of(NO_MEDIA);
     }
+    this.lightbox.close();
     return from(this.fetch(coords.lat, coords.lng)).pipe(startWith(NO_MEDIA));
   }
 
@@ -73,6 +94,7 @@ export class NearbyEnrichedMediaComponent {
       return {
         total: Math.min(nearby.length, NEARBY_LIMIT),
         hasMore: nearby.length > NEARBY_LIMIT,
+        refs: nearby.slice(0, NEARBY_LIMIT),
         cards: shown.map(ref => {
           const key = enrichedMediaKey(ref);
           return {
@@ -81,7 +103,6 @@ export class NearbyEnrichedMediaComponent {
             title: summaries?.get(key)?.title ?? '',
             year: summaries?.get(key)?.year ?? '',
             thumbnailUrl: this.media.thumbnailUrl(ref),
-            permalink: this.media.permalink(ref),
           };
         }),
       };

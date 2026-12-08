@@ -8,14 +8,13 @@
   </header>
   <p class="nearby-media-description">{{ 'enrichedMediaDescription' | translate }}</p>
   <app-carousel [label]="'enrichedMediaCarouselLabel' | translate">
-    @for (card of nearby().cards; track card.key) {
+    @for (card of nearby().cards; track card.key; let index = $index) {
     <div class="nearby-media-slide">
-      <a
+      <button
+        type="button"
         class="media-card"
         draggable="false"
-        target="_blank"
-        rel="noopener noreferrer"
-        [href]="card.permalink"
+        (click)="open(index)"
         [attr.aria-label]="(typeKey(card.ref) | translate) + (card.title ? ': ' + card.title : '')"
       >
         <div class="media-card-head" [class.is-video]="card.ref.type === 'video'">
@@ -37,7 +36,7 @@
           }
         </div>
         <span class="media-card-title" [title]="card.title">{{ card.title }}</span>
-      </a>
+      </button>
     </div>
     }
   </app-carousel>
