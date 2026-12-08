@@ -40,7 +40,7 @@ const CLOSE_ANIMATION_MS = 200;
   selector: 'app-enriched-media-lightbox',
   templateUrl: './enriched-media-lightbox.component.html',
   styleUrls: ['./enriched-media-lightbox.component.scss'],
-  host: { '[class.closing]': 'closing()', '(keydown)': 'onKeydown($event)' },
+  host: { '[class.closing]': 'closing()' },
   standalone: false,
 })
 export class EnrichedMediaLightboxComponent implements OnInit {
@@ -74,6 +74,9 @@ export class EnrichedMediaLightboxComponent implements OnInit {
         takeUntilDestroyed(),
       )
       .subscribe(() => this.close());
+    this.dialogRef.keydownEvents
+      .pipe(takeUntilDestroyed())
+      .subscribe(event => this.onKeydown(event));
     this.destroyRef.onDestroy(() => {
       this.destroyed = true;
       this.embla?.destroy();
