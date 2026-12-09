@@ -24,9 +24,11 @@ interface NearbyMedia {
   cards: NearbyMediaCard[];
   total: number;
   hasMore: boolean;
+  loading: boolean;
 }
 
-const NO_MEDIA: NearbyMedia = { refs: [], cards: [], total: 0, hasMore: false };
+const NO_MEDIA: NearbyMedia = { refs: [], cards: [], total: 0, hasMore: false, loading: false };
+const LOADING: NearbyMedia = { ...NO_MEDIA, loading: true };
 
 @Component({
   selector: 'app-nearby-enriched-media',
@@ -46,9 +48,7 @@ export class NearbyEnrichedMediaComponent {
 
   readonly nearby = toSignal(
     toObservable(this.coords).pipe(
-      switchMap(coords =>
-        this.media.yearRange$.pipe(switchMap((_, index) => this.load(coords, index === 0))),
-      ),
+      switchMap(coords => this.media.yearRange$.pipe(switchMap(() => this.load(coords)))),
     ),
     { initialValue: NO_MEDIA },
   );
@@ -81,10 +81,7 @@ export class NearbyEnrichedMediaComponent {
     return type === 'video' ? 'enrichedMediaVideo' : 'enrichedMediaPhoto';
   }
 
-  private load(
-    coords: { lat: number; lng: number } | undefined,
-    clearWhileLoading: boolean,
-  ): Observable<NearbyMedia> {
+  private load(coords: { lat: number; lng: number } | undefined): Observable<NearbyMedia> {
     if (
       !this.platform.isBrowser() ||
       !coords ||
@@ -94,8 +91,7 @@ export class NearbyEnrichedMediaComponent {
       return of(NO_MEDIA);
     }
     this.lightbox.close();
-    const loaded = from(this.fetch(coords.lat, coords.lng));
-    return clearWhileLoading ? loaded.pipe(startWith(NO_MEDIA)) : loaded;
+    return from(this.fetch(coords.lat, coords.lng)).pipe(startWith(LOADING));
   }
 
   private async fetch(lat: number, lng: number): Promise<NearbyMedia> {
@@ -109,6 +105,7 @@ export class NearbyEnrichedMediaComponent {
       return {
         total: Math.min(nearby.length, NEARBY_LIMIT),
         hasMore: nearby.length > NEARBY_LIMIT,
+        loading: false,
         refs: nearby.slice(0, NEARBY_LIMIT),
         cards: shown.map(ref => {
           const key = enrichedMediaKey(ref);

@@ -90,6 +90,7 @@
   "enrichedMediaCountOne": "{{count}} photo or video",
   "enrichedMediaCountOther": "{{count}} photos and videos",
   "enrichedMediaCarouselLabel": "Photos and videos nearby",
+  "enrichedMediaLoading": "Loading photos and videos…",
   "enrichedMediaPhoto": "Photo",
   "enrichedMediaVideo": "Video",
   "enrichedMediaClose": "Close (Esc)",

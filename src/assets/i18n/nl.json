@@ -90,6 +90,7 @@
   "enrichedMediaCountOne": "{{count}} foto of video",
   "enrichedMediaCountOther": "{{count}} foto's en video's",
   "enrichedMediaCarouselLabel": "Beeldmateriaal in de buurt",
+  "enrichedMediaLoading": "Beeldmateriaal laden…",
   "enrichedMediaPhoto": "Foto",
   "enrichedMediaVideo": "Video",
   "enrichedMediaClose": "Sluiten (Esc)",

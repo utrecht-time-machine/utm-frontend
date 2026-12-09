@@ -1,4 +1,12 @@
-@if (nearby().cards.length > 0) {
+@if (nearby().loading) {
+<div
+  class="nearby-media nearby-media-loading"
+  role="status"
+  [attr.aria-label]="'enrichedMediaLoading' | translate"
+>
+  <span class="nearby-media-spinner"></span>
+</div>
+} @else if (nearby().cards.length > 0) {
 <section class="nearby-media" aria-labelledby="nearby-media-title">
   <header class="nearby-media-head">
     <h2 id="nearby-media-title">{{ 'enrichedMediaTitle' | translate }}</h2>
