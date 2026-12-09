@@ -1,5 +1,6 @@
 import { Injectable, signal } from '@angular/core';
 import mapboxgl from 'mapbox-gl';
+import { skip } from 'rxjs';
 import { CITY_CENTER } from '../../../services/map-constants';
 import { MAP_CONTENT_LAYER_IDS, MAP_MARKER_LAYER_IDS } from '../../../services/map-layer-ids';
 import { EnrichedMediaLocation, EnrichedMediaRef } from '../data/enriched-media.models';
@@ -18,7 +19,9 @@ export class EnrichedMediaMapService {
   constructor(
     private readonly media: EnrichedMediaService,
     private readonly lightbox: EnrichedMediaLightboxService,
-  ) {}
+  ) {
+    this.media.yearRange$.pipe(skip(1)).subscribe(() => void this.refresh(true));
+  }
 
   attach(map: mapboxgl.Map): void {
     this.map = map;
@@ -42,19 +45,27 @@ export class EnrichedMediaMapService {
     void this.refresh();
   }
 
-  private async refresh(): Promise<void> {
+  private async refresh(keepLayerWhileLoading = false): Promise<void> {
     const generation = ++this.generation;
-    this.layer?.destroy();
-    this.layer = undefined;
     const map = this.map;
-    if (!map || !this.visible()) {
+    const shouldShow = map && this.visible();
+    if (!shouldShow || !keepLayerWhileLoading) {
+      this.layer?.destroy();
+      this.layer = undefined;
+    }
+    if (!shouldShow) {
       return;
     }
     const locations = await this.media.getLocations().catch(error => {
       console.error('Could not load enriched media locations', error);
       return undefined;
     });
-    if (locations && generation === this.generation) {
+    if (generation !== this.generation) {
+      return;
+    }
+    this.layer?.destroy();
+    this.layer = undefined;
+    if (locations) {
       this.layer = new EnrichedMediaMapLayer(map, locations, this.media, {
         minThumbnailZoom: THUMBNAILS_MIN_ZOOM,
         beforeLayerIds: MAP_CONTENT_LAYER_IDS,
