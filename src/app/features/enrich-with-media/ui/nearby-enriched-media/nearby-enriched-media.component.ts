@@ -45,7 +45,11 @@ export class NearbyEnrichedMediaComponent {
   private readonly failedThumbnails = signal<ReadonlySet<string>>(new Set());
 
   readonly nearby = toSignal(
-    toObservable(this.coords).pipe(switchMap(coords => this.load(coords))),
+    toObservable(this.coords).pipe(
+      switchMap(coords =>
+        this.media.yearRange$.pipe(switchMap((_, index) => this.load(coords, index === 0))),
+      ),
+    ),
     { initialValue: NO_MEDIA },
   );
   readonly countText = computed(() => `${this.nearby().total}${this.nearby().hasMore ? '+' : ''}`);
@@ -77,7 +81,10 @@ export class NearbyEnrichedMediaComponent {
     return type === 'video' ? 'enrichedMediaVideo' : 'enrichedMediaPhoto';
   }
 
-  private load(coords: { lat: number; lng: number } | undefined): Observable<NearbyMedia> {
+  private load(
+    coords: { lat: number; lng: number } | undefined,
+    clearWhileLoading: boolean,
+  ): Observable<NearbyMedia> {
     if (
       !this.platform.isBrowser() ||
       !coords ||
@@ -87,7 +94,8 @@ export class NearbyEnrichedMediaComponent {
       return of(NO_MEDIA);
     }
     this.lightbox.close();
-    return from(this.fetch(coords.lat, coords.lng)).pipe(startWith(NO_MEDIA));
+    const loaded = from(this.fetch(coords.lat, coords.lng));
+    return clearWhileLoading ? loaded.pipe(startWith(NO_MEDIA)) : loaded;
   }
 
   private async fetch(lat: number, lng: number): Promise<NearbyMedia> {
