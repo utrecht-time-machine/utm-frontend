@@ -22,6 +22,7 @@ export class FilterHeaderComponent implements OnInit {
   @Input() title: string = '';
   @Input() icon: string = '';
   @Input() isActive: boolean = false;
+  @Input() loading: boolean = false;
 
   ngOnInit(): void {}
 }

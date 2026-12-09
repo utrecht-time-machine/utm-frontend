@@ -35,4 +35,5 @@ export class FilterComponent {
   @Input() icon: string = '';
   @Input() maxHeight: string = '10rem';
   @Input() isActive: boolean = false;
+  @Input() loading: boolean = false;
 }

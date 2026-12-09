@@ -14,6 +14,7 @@ export class EnrichedMediaMapService {
   private map?: mapboxgl.Map;
   private layer?: EnrichedMediaMapLayer;
   readonly visible = signal(true);
+  readonly loading = signal(false);
   private generation = 0;
 
   constructor(
@@ -53,6 +54,7 @@ export class EnrichedMediaMapService {
       this.layer?.destroy();
       this.layer = undefined;
     }
+    this.loading.set(!!shouldShow);
     if (!shouldShow) {
       return;
     }
@@ -63,6 +65,7 @@ export class EnrichedMediaMapService {
     if (generation !== this.generation) {
       return;
     }
+    this.loading.set(false);
     this.layer?.destroy();
     this.layer = undefined;
     if (locations) {

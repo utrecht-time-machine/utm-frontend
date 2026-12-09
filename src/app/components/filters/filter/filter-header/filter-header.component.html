@@ -5,5 +5,7 @@
   <span class="header-title">{{ title }}</span>
   @if (isActive) {
   <div class="badge" [@fadeInOut]>Actief</div>
+  } @if (loading) {
+  <span class="spinner" aria-hidden="true" [@fadeInOut]></span>
   }
 </div>
