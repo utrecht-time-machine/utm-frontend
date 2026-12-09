@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Observable, combineLatest, debounceTime, distinctUntilChanged, map } from 'rxjs';
+import { Observable, combineLatest, debounce, defer, distinctUntilChanged, map, timer } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import { SparqlClient, SparqlRow } from '../../../services/sparql.client';
 import { TimeService } from '../../../services/time.service';
@@ -30,6 +30,7 @@ const TYPES: readonly EnrichedMediaType[] = ['photo', 'video'];
 const MAX_LOCATION_ITEMS = 100;
 const MAX_CACHED_LOCATION_SETS = 4;
 const SUMMARY_BATCH_SIZE = 100;
+const YEAR_RANGE_DEBOUNCE_MS = 700;
 const EMPTY_SUMMARY: EnrichedMediaSummary = { title: '', year: '' };
 
 const sparqlUrl = (type: EnrichedMediaType): string =>
@@ -45,14 +46,18 @@ export class EnrichedMediaService {
   private readonly summaries = new AsyncCache<EnrichedMediaSummary>();
   private readonly details = new AsyncCache<EnrichedMediaDetails | undefined>();
 
-  readonly yearRange$: Observable<YearRange> = combineLatest([
-    this.time.minYear,
-    this.time.maxYear,
-  ]).pipe(
-    debounceTime(0),
-    map(() => this.currentYearRange()),
-    distinctUntilChanged((a, b) => yearRangeKey(a) === yearRangeKey(b)),
-  );
+  readonly yearRange$: Observable<YearRange> = defer(() => {
+    let first = true;
+    return combineLatest([this.time.minYear, this.time.maxYear]).pipe(
+      debounce(() => {
+        const wait = first ? 0 : YEAR_RANGE_DEBOUNCE_MS;
+        first = false;
+        return timer(wait);
+      }),
+      map(() => this.currentYearRange()),
+      distinctUntilChanged((a, b) => yearRangeKey(a) === yearRangeKey(b)),
+    );
+  });
 
   constructor(private sparql: SparqlClient, private time: TimeService) {}
 
