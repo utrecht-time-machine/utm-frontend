@@ -28,3 +28,6 @@ export const formatEdtf = (value: string, locale: string, approximatePrefix: str
   const first = formatEdtfPart(start, locale, approximatePrefix);
   return end ? `${first} – ${formatEdtfPart(end, locale, approximatePrefix)}` : first;
 };
+
+export const localeForLanguage = (language: string): string =>
+  language === 'en' ? 'en-GB' : 'nl-NL';
