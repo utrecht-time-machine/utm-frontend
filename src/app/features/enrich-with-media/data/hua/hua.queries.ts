@@ -1,4 +1,4 @@
-import { EnrichedMediaType } from '../enriched-media.models';
+import { EnrichedMediaType, YearRange } from '../enriched-media.models';
 
 export interface BoundingBox {
   south: number;
@@ -39,23 +39,38 @@ const WORKS_WITH_LOCATION: Record<EnrichedMediaType, string> = {
     VALUES ?workType { schema:Movie schema:Clip }`,
 };
 
+const YEARS: Record<EnrichedMediaType, string> = {
+  photo: '?work media:yearEarliest ?yearEarliest ; media:yearLatest ?yearLatest .',
+  video: '',
+};
+
 const coordinate = (value: number) => value.toFixed(7);
 
 const boundsFilter = ({ south, north, west, east }: BoundingBox) =>
   `FILTER(?lat >= ${coordinate(south)} && ?lat <= ${coordinate(north)} && ` +
   `?lon >= ${coordinate(west)} && ?lon <= ${coordinate(east)})`;
 
+const yearsFilter = (type: EnrichedMediaType, { from, to }: YearRange = {}): string => {
+  const conditions = [
+    from === undefined ? '' : `?yearLatest >= ${Math.floor(from)}`,
+    to === undefined ? '' : `?yearEarliest <= ${Math.floor(to)}`,
+  ].filter(Boolean);
+  return conditions.length ? `${YEARS[type]}\n    FILTER(${conditions.join(' && ')})` : '';
+};
+
 const stringLiteral = (value: string): string =>
   `"${value.replace(/[\\"]/g, '\\$&').replace(/\n/g, '\\n').replace(/\r/g, '\\r')}"`;
 
 export const aggregatedLocationsQuery = (
   type: EnrichedMediaType,
+  years?: YearRange,
   bounds: BoundingBox = PROVINCE_BOUNDS,
 ): string => `${prefixes(type)}
 SELECT ?lat ?lon (COUNT(DISTINCT ?identifier) AS ?count) (MIN(?identifier) AS ?previewId)
 WHERE {
     ${WORKS_WITH_LOCATION[type]}
     ${boundsFilter(bounds)}
+    ${yearsFilter(type, years)}
 }
 GROUP BY ?lat ?lon`;
 
@@ -64,6 +79,7 @@ export const locationItemsQuery = (
   lat: number,
   lon: number,
   limit: number,
+  years?: YearRange,
 ): string => `${prefixes(type)}
 SELECT DISTINCT ?identifier
 WHERE {
@@ -74,6 +90,7 @@ WHERE {
       west: lon - SAME_LOCATION_TOLERANCE_DEGREES,
       east: lon + SAME_LOCATION_TOLERANCE_DEGREES,
     })}
+    ${yearsFilter(type, years)}
 }
 LIMIT ${Math.floor(limit)}`;
 
@@ -83,6 +100,7 @@ export const nearbyQuery = (
   lon: number,
   radiusMeters: number,
   limit: number,
+  years?: YearRange,
 ): string => {
   const metersPerDegreeLat = 111320;
   const metersPerDegreeLon = metersPerDegreeLat * Math.cos((lat * Math.PI) / 180);
@@ -98,6 +116,7 @@ WHERE {
       west: lon - degreesLon,
       east: lon + degreesLon,
     })}
+    ${yearsFilter(type, years)}
     BIND(((?lat - ${coordinate(lat)}) * ${metersPerDegreeLat}) AS ?northMeters)
     BIND(((?lon - ${coordinate(lon)}) * ${metersPerDegreeLon.toFixed(3)}) AS ?eastMeters)
     BIND((?northMeters * ?northMeters + ?eastMeters * ?eastMeters) AS ?squaredMeters)

@@ -1,5 +1,10 @@
 export type EnrichedMediaType = 'photo' | 'video';
 
+export interface YearRange {
+  from?: number;
+  to?: number;
+}
+
 export interface EnrichedMediaRef {
   id: string;
   type: EnrichedMediaType;
@@ -36,3 +41,5 @@ export interface EnrichedMediaDetails {
 }
 
 export const enrichedMediaKey = ({ type, id }: EnrichedMediaRef): string => `${type}:${id}`;
+
+export const yearRangeKey = ({ from, to }: YearRange): string => `${from ?? ''}-${to ?? ''}`;

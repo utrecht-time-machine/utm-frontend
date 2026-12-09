@@ -1,6 +1,8 @@
 import { Injectable } from '@angular/core';
+import { Observable, combineLatest, debounceTime, distinctUntilChanged, map } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import { SparqlClient, SparqlRow } from '../../../services/sparql.client';
+import { TimeService } from '../../../services/time.service';
 import { AsyncCache } from '../../../utils/async-cache';
 import { chunk } from '../../../utils/array';
 import {
@@ -10,7 +12,9 @@ import {
   EnrichedMediaSummary,
   EnrichedMediaType,
   NearbyEnrichedMedia,
+  YearRange,
   enrichedMediaKey,
+  yearRangeKey,
 } from './enriched-media.models';
 import {
   aggregatedLocationsQuery,
@@ -24,6 +28,7 @@ import { mergeLocations, toDetails, toNearby, toSummaries } from './hua/hua.mapp
 const hua = environment.enrichedMediaSources.hua;
 const TYPES: readonly EnrichedMediaType[] = ['photo', 'video'];
 const MAX_LOCATION_ITEMS = 100;
+const MAX_CACHED_LOCATION_SETS = 4;
 const SUMMARY_BATCH_SIZE = 100;
 const EMPTY_SUMMARY: EnrichedMediaSummary = { title: '', year: '' };
 
@@ -34,17 +39,29 @@ const sparqlUrl = (type: EnrichedMediaType): string =>
   providedIn: 'root',
 })
 export class EnrichedMediaService {
-  private readonly locations = new AsyncCache<EnrichedMediaLocation[]>();
+  private readonly locations = new AsyncCache<EnrichedMediaLocation[]>(MAX_CACHED_LOCATION_SETS);
   private readonly locationItems = new AsyncCache<EnrichedMediaRef[]>();
   private readonly nearby = new AsyncCache<NearbyEnrichedMedia[]>();
   private readonly summaries = new AsyncCache<EnrichedMediaSummary>();
   private readonly details = new AsyncCache<EnrichedMediaDetails | undefined>();
 
-  constructor(private sparql: SparqlClient) {}
+  readonly yearRange$: Observable<YearRange> = combineLatest([
+    this.time.minYear,
+    this.time.maxYear,
+  ]).pipe(
+    debounceTime(0),
+    map(() => this.currentYearRange()),
+    distinctUntilChanged((a, b) => yearRangeKey(a) === yearRangeKey(b)),
+  );
+
+  constructor(private sparql: SparqlClient, private time: TimeService) {}
 
   getLocations(): Promise<EnrichedMediaLocation[]> {
-    return this.locations.getOrLoad('all', async () =>
-      mergeLocations(await this.selectPerType(TYPES, type => aggregatedLocationsQuery(type))),
+    const years = this.currentYearRange();
+    return this.locations.getOrLoad(yearRangeKey(years), async () =>
+      mergeLocations(
+        await this.selectPerType(TYPES, type => aggregatedLocationsQuery(type, years)),
+      ),
     );
   }
 
@@ -52,10 +69,12 @@ export class EnrichedMediaService {
     location: EnrichedMediaLocation,
     limit = MAX_LOCATION_ITEMS,
   ): Promise<EnrichedMediaRef[]> {
-    return this.locationItems.getOrLoad(`${location.lat},${location.lon},${limit}`, async () => {
+    const years = this.currentYearRange();
+    const key = `${location.lat},${location.lon},${limit},${yearRangeKey(years)}`;
+    return this.locationItems.getOrLoad(key, async () => {
       const types = TYPES.filter(type => location.counts[type] > 0);
       const rows = await this.selectPerType(types, type =>
-        locationItemsQuery(type, location.lat, location.lon, limit),
+        locationItemsQuery(type, location.lat, location.lon, limit, years),
       );
       const others = types
         .flatMap(type => rows[type].map(row => ({ id: row['identifier'], type })))
@@ -72,10 +91,13 @@ export class EnrichedMediaService {
     radiusMeters: number,
     limit: number,
   ): Promise<NearbyEnrichedMedia[]> {
-    const key = `${lat.toFixed(5)},${lon.toFixed(5)},${radiusMeters},${limit}`;
+    const years = this.currentYearRange();
+    const key = `${lat.toFixed(5)},${lon.toFixed(5)},${radiusMeters},${limit},${yearRangeKey(
+      years,
+    )}`;
     return this.nearby.getOrLoad(key, async () => {
       const rows = await this.selectPerType(TYPES, type =>
-        nearbyQuery(type, lat, lon, radiusMeters, limit),
+        nearbyQuery(type, lat, lon, radiusMeters, limit, years),
       );
       return TYPES.flatMap(type => toNearby(rows[type], type))
         .sort((a, b) => a.distanceMeters - b.distanceMeters)
@@ -117,6 +139,15 @@ export class EnrichedMediaService {
 
   permalink({ id }: EnrichedMediaRef): string {
     return hua.permalinkBaseUrl + encodeURIComponent(id);
+  }
+
+  private currentYearRange(): YearRange {
+    const { minYear, maxYear, DEFAULT_MIN_YEAR, DEFAULT_MAX_YEAR } = this.time;
+    const [from, to] = [Number(minYear.value), Number(maxYear.value)];
+    return {
+      from: from > DEFAULT_MIN_YEAR ? from : undefined,
+      to: to < DEFAULT_MAX_YEAR ? to : undefined,
+    };
   }
 
   private requestSummaries(type: EnrichedMediaType, batch: EnrichedMediaRef[]): void {
