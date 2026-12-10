@@ -20,10 +20,24 @@ const prefixes = (type: EnrichedMediaType) => `PREFIX schema: <https://schema.or
 PREFIX geo: <http://www.opengis.net/ont/geosparql#>
 PREFIX media: <${NAMESPACE[type]}>`;
 
+const stringLiteral = (value: string): string => JSON.stringify(value);
+
+// TODO: remove this rights filter once the HUA data only contains accessible images, or exposes a
+// flag telling us whether the image is accessible. Until then, photos with these rights values
+// almost always return 404 from the image proxy, so they are excluded up front to keep results and
+// counts correct.
+const BLOCKED_PHOTO_RIGHTS = [
+  'Licentie onbekend 1.0',
+  'Gebruikslicentie HUA 1.0',
+  'Studiezaal HUA 1.0',
+];
+
 const WORKS_WITH_LOCATION: Record<EnrichedMediaType, string> = {
   photo: `?work schema:identifier ?identifier ;
           schema:contentLocation/geo:hasGeometry ?point ;
+          media:rightsSource ?rights ;
           schema:associatedMedia ?media .
+    FILTER(STR(?rights) NOT IN (${BLOCKED_PHOTO_RIGHTS.map(stringLiteral).join(', ')}))
     ?media schema:thumbnailUrl ?thumbnailUrl ;
            schema:contentUrl ?contentUrl .
     ?point schema:latitude ?lat ;
@@ -57,9 +71,6 @@ const yearsFilter = (type: EnrichedMediaType, { from, to }: YearRange = {}): str
   ].filter(Boolean);
   return conditions.length ? `${YEARS[type]}\n    FILTER(${conditions.join(' && ')})` : '';
 };
-
-const stringLiteral = (value: string): string =>
-  `"${value.replace(/[\\"]/g, '\\$&').replace(/\n/g, '\\n').replace(/\r/g, '\\r')}"`;
 
 export const aggregatedLocationsQuery = (
   type: EnrichedMediaType,
