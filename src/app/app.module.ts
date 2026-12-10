@@ -45,7 +45,7 @@ export function createTranslateLoader(http: HttpClient) {
       siteId: '1',
       trackerUrl: 'https://analytics.utrechttimemachine.nl/',
     }),
-    NgxMatomoRouterModule,
+    NgxMatomoRouterModule.forRoot(),
     ConnectivityModule,
     ToastComponent,
     BrowserAnimationsModule,
