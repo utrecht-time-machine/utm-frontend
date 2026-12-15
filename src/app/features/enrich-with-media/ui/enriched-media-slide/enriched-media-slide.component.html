@@ -50,8 +50,12 @@
   } }
 </div>
 
-<div class="slide-info">
-  @if (date()) {
+<div class="slide-info" [attr.aria-busy]="loading()">
+  @if (loading()) {
+  <div class="slide-loading" role="status" [attr.aria-label]="'enrichedMediaLoading' | translate">
+    <span class="slide-spinner"></span>
+  </div>
+  } @else { @if (date()) {
   <p class="slide-date">{{ date() }}</p>
   }
   <h2>{{ summary()?.title || (typeKey() | translate) }}</h2>
@@ -74,4 +78,5 @@
       (isVideo() ? 'enrichedMediaViewVideoAtSource' : 'enrichedMediaViewPhotoAtSource') | translate
     }}
   </a>
+  }
 </div>

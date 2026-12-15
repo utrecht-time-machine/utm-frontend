@@ -33,6 +33,7 @@ export class EnrichedMediaSlideComponent {
   readonly item = input.required<EnrichedMediaRef>();
   readonly summary = input<EnrichedMediaSummary>();
   readonly details = input<EnrichedMediaDetails>();
+  readonly loading = input(false);
   readonly distance = input(0);
   readonly scrollTop = input(0);
   readonly zoomedChange = output<boolean>();

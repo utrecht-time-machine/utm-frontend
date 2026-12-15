@@ -10,6 +10,7 @@ import {
   inject,
   signal,
   viewChild,
+  WritableSignal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import EmblaCarousel, { EmblaCarouselType } from 'embla-carousel';
@@ -61,6 +62,8 @@ export class EnrichedMediaLightboxComponent implements OnInit {
   readonly selectedIndex = signal(this.data.startIndex);
   readonly summaries = signal<ReadonlyMap<string, EnrichedMediaSummary>>(new Map());
   readonly details = signal<ReadonlyMap<string, EnrichedMediaDetails>>(new Map());
+  readonly settledDetails = signal<ReadonlySet<string>>(new Set());
+  readonly settledSummaries = signal<ReadonlySet<string>>(new Set());
   readonly failedThumbnails = signal<ReadonlySet<string>>(new Set());
   readonly zoomed = signal(false);
   readonly slideScrollTop = signal(0);
@@ -147,11 +150,21 @@ export class EnrichedMediaLightboxComponent implements OnInit {
     return { ref, key: enrichedMediaKey(ref), thumbnailUrl: this.media.thumbnailUrl(ref) };
   }
 
+  isLoading(key: string): boolean {
+    return !this.settledDetails().has(key) || !this.settledSummaries().has(key);
+  }
+
+  private markSettled(target: WritableSignal<ReadonlySet<string>>, keys: string[]): void {
+    target.update(settled => new Set([...settled, ...keys]));
+  }
+
   private loadSummaries(refs: EnrichedMediaRef[]): void {
+    const keys = refs.map(enrichedMediaKey);
     this.media
       .getSummaries(refs)
       .then(loaded => this.summaries.update(summaries => new Map([...summaries, ...loaded])))
-      .catch(error => console.error('Could not load enriched media summaries', error));
+      .catch(error => console.error('Could not load enriched media summaries', error))
+      .finally(() => this.markSettled(this.settledSummaries, keys));
   }
 
   private showAllItems(items: EnrichedMediaRef[]): void {
@@ -219,6 +232,7 @@ export class EnrichedMediaLightboxComponent implements OnInit {
           this.details.update(loaded => new Map(loaded).set(entry.key, details));
         }
       })
-      .catch(error => console.error('Could not load enriched media details', error));
+      .catch(error => console.error('Could not load enriched media details', error))
+      .finally(() => this.markSettled(this.settledDetails, [entry.key]));
   }
 }
