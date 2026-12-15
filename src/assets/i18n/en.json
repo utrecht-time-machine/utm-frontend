@@ -86,6 +86,7 @@
   "carouselPagination": "Page navigation",
   "carouselGoToPage": "Go to page {{page}}",
   "enrichedMediaTitle": "Photos and videos",
+  "enrichedMediaLegendRouteStops": "Route stops",
   "enrichedMediaDescription": "Photos and videos around this location are retrieved automatically from partner datasets.",
   "enrichedMediaCountOne": "{{count}} photo or video",
   "enrichedMediaCountOther": "{{count}} photos and videos",

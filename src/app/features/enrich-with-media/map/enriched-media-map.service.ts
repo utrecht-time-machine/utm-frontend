@@ -1,4 +1,4 @@
-import { Injectable, signal } from '@angular/core';
+import { ApplicationRef, EnvironmentInjector, Injectable, signal } from '@angular/core';
 import mapboxgl from 'mapbox-gl';
 import { skip } from 'rxjs';
 import { CITY_CENTER } from '../../../services/map-constants';
@@ -6,6 +6,7 @@ import { MAP_CONTENT_LAYER_IDS, MAP_MARKER_LAYER_IDS } from '../../../services/m
 import { EnrichedMediaLocation, EnrichedMediaRef } from '../data/enriched-media.models';
 import { EnrichedMediaService } from '../data/enriched-media.service';
 import { EnrichedMediaLightboxService } from '../ui/enriched-media-lightbox/enriched-media-lightbox.service';
+import { EnrichedMediaLegendControl } from './enriched-media-legend.control';
 import { EnrichedMediaMapLayer } from './enriched-media-map-layer';
 import { DOTS_MIN_ZOOM, THUMBNAILS_MIN_ZOOM } from './zoom-levels';
 
@@ -13,6 +14,7 @@ import { DOTS_MIN_ZOOM, THUMBNAILS_MIN_ZOOM } from './zoom-levels';
 export class EnrichedMediaMapService {
   private map?: mapboxgl.Map;
   private layer?: EnrichedMediaMapLayer;
+  private legend?: EnrichedMediaLegendControl;
   readonly visible = signal(true);
   readonly loading = signal(false);
   private generation = 0;
@@ -20,16 +22,22 @@ export class EnrichedMediaMapService {
   constructor(
     private readonly media: EnrichedMediaService,
     private readonly lightbox: EnrichedMediaLightboxService,
+    private readonly environmentInjector: EnvironmentInjector,
+    private readonly appRef: ApplicationRef,
   ) {
     this.media.yearRange$.pipe(skip(1)).subscribe(() => void this.refresh(true));
   }
 
   attach(map: mapboxgl.Map): void {
+    this.removeLegend();
     this.map = map;
+    this.legend = new EnrichedMediaLegendControl(this.environmentInjector, this.appRef);
+    map.addControl(this.legend, 'bottom-right');
     void this.refresh();
   }
 
   detach(): void {
+    this.removeLegend();
     this.map = undefined;
     void this.refresh();
   }
@@ -44,6 +52,13 @@ export class EnrichedMediaMapService {
       this.map.easeTo({ center: CITY_CENTER, zoom: DOTS_MIN_ZOOM });
     }
     void this.refresh();
+  }
+
+  private removeLegend(): void {
+    if (this.legend && this.map?.hasControl(this.legend)) {
+      this.map.removeControl(this.legend);
+    }
+    this.legend = undefined;
   }
 
   private async refresh(keepLayerWhileLoading = false): Promise<void> {

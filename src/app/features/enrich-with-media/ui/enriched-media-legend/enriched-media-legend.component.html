@@ -1,0 +1,12 @@
+@if (shown) {
+<ul class="legend">
+  <li>
+    <span class="legend-marker"><span class="legend-dot legend-dot-location"></span></span>
+    {{ (isRouteView ? 'enrichedMediaLegendRouteStops' : 'locations') | translate }}
+  </li>
+  <li>
+    <span class="legend-marker"><span class="legend-dot legend-dot-media"></span></span>
+    {{ 'enrichedMediaTitle' | translate }}
+  </li>
+</ul>
+}
