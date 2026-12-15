@@ -1,8 +1,10 @@
 import { Injectable } from '@angular/core';
+import { TranslateService } from '@ngx-translate/core';
 import { Observable, combineLatest, debounce, defer, distinctUntilChanged, map, timer } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import { SparqlClient, SparqlRow } from '../../../services/sparql.client';
 import { TimeService } from '../../../services/time.service';
+import { UtmTranslateService } from '../../../services/utm-translate.service';
 import { AsyncCache } from '../../../utils/async-cache';
 import { chunk } from '../../../utils/array';
 import {
@@ -11,6 +13,7 @@ import {
   EnrichedMediaRef,
   EnrichedMediaSummary,
   EnrichedMediaType,
+  LocalizedEnrichedMediaSummary,
   NearbyEnrichedMedia,
   YearRange,
   enrichedMediaKey,
@@ -45,6 +48,7 @@ export class EnrichedMediaService {
   private readonly nearby = new AsyncCache<NearbyEnrichedMedia[]>();
   private readonly summaries = new AsyncCache<EnrichedMediaSummary>();
   private readonly details = new AsyncCache<EnrichedMediaDetails | undefined>();
+  private readonly translatedTitles = new AsyncCache<string>();
 
   readonly yearRange$: Observable<YearRange> = defer(() => {
     let first = true;
@@ -59,7 +63,12 @@ export class EnrichedMediaService {
     );
   });
 
-  constructor(private sparql: SparqlClient, private time: TimeService) {}
+  constructor(
+    private sparql: SparqlClient,
+    private time: TimeService,
+    private translate: TranslateService,
+    private utmTranslate: UtmTranslateService,
+  ) {}
 
   getLocations(): Promise<EnrichedMediaLocation[]> {
     const years = this.currentYearRange();
@@ -110,7 +119,9 @@ export class EnrichedMediaService {
     });
   }
 
-  async getSummaries(refs: EnrichedMediaRef[]): Promise<Map<string, EnrichedMediaSummary>> {
+  async getSummaries(
+    refs: EnrichedMediaRef[],
+  ): Promise<Map<string, LocalizedEnrichedMediaSummary>> {
     const missing = refs.filter(ref => !this.summaries.get(enrichedMediaKey(ref)));
     for (const type of TYPES) {
       const ofType = missing.filter(ref => ref.type === type);
@@ -119,7 +130,8 @@ export class EnrichedMediaService {
     const summaries = await Promise.all(
       refs.map(ref => this.summaries.get(enrichedMediaKey(ref))!),
     );
-    return new Map(refs.map((ref, index) => [enrichedMediaKey(ref), summaries[index]]));
+    const localized = await Promise.all(summaries.map(summary => this.localize(summary)));
+    return new Map(refs.map((ref, index) => [enrichedMediaKey(ref), localized[index]]));
   }
 
   getDetails(ref: EnrichedMediaRef): Promise<EnrichedMediaDetails | undefined> {
@@ -153,6 +165,23 @@ export class EnrichedMediaService {
       from: from > DEFAULT_MIN_YEAR ? from : undefined,
       to: to < DEFAULT_MAX_YEAR ? to : undefined,
     };
+  }
+
+  private async localize(summary: EnrichedMediaSummary): Promise<LocalizedEnrichedMediaSummary> {
+    const originalTitle = summary.title;
+    const language = this.translate.currentLang;
+    const title =
+      !originalTitle || !language || language === 'nl'
+        ? originalTitle
+        : await this.translatedTitles
+            .getOrLoad(`${language}:${originalTitle}`, () =>
+              this.utmTranslate.translateString(originalTitle),
+            )
+            .catch(error => {
+              console.error('Could not translate enriched media title', error);
+              return originalTitle;
+            });
+    return { ...summary, title, originalTitle };
   }
 
   private requestSummaries(type: EnrichedMediaType, batch: EnrichedMediaRef[]): void {

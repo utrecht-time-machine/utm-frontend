@@ -16,7 +16,7 @@ import { EnrichedMediaService } from '../../data/enriched-media.service';
 import {
   EnrichedMediaDetails,
   EnrichedMediaRef,
-  EnrichedMediaSummary,
+  LocalizedEnrichedMediaSummary,
 } from '../../data/enriched-media.models';
 
 const RENDER_DISTANCE = 2;
@@ -31,7 +31,7 @@ const FULL_IMAGE_DISTANCE = 1;
 })
 export class EnrichedMediaSlideComponent {
   readonly item = input.required<EnrichedMediaRef>();
-  readonly summary = input<EnrichedMediaSummary>();
+  readonly summary = input<LocalizedEnrichedMediaSummary>();
   readonly details = input<EnrichedMediaDetails>();
   readonly loading = input(false);
   readonly distance = input(0);
@@ -71,7 +71,7 @@ export class EnrichedMediaSlideComponent {
   });
   readonly showDescription = computed(() => {
     const description = this.details()?.description;
-    return !!description && !isSameText(description, this.summary()?.title ?? '');
+    return !!description && !isSameText(description, this.summary()?.originalTitle ?? '');
   });
 
   constructor() {

@@ -1,6 +1,7 @@
 import { Component, DestroyRef, computed, inject, input, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
-import { Observable, from, of, startWith, switchMap } from 'rxjs';
+import { TranslateService } from '@ngx-translate/core';
+import { Observable, combineLatest, from, of, startWith, switchMap } from 'rxjs';
 import { PlatformService } from '../../../../services/platform.service';
 import { CarouselComponent } from '../../../../components/carousel/carousel.component';
 import { EnrichedMediaService } from '../../data/enriched-media.service';
@@ -40,6 +41,7 @@ export class NearbyEnrichedMediaComponent {
   readonly coords = input<{ lat: number; lng: number } | undefined>();
 
   private readonly media = inject(EnrichedMediaService);
+  private readonly translate = inject(TranslateService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly platform = inject(PlatformService);
   private readonly lightbox = inject(EnrichedMediaLightboxService);
@@ -48,7 +50,12 @@ export class NearbyEnrichedMediaComponent {
 
   readonly nearby = toSignal(
     toObservable(this.coords).pipe(
-      switchMap(coords => this.media.yearRange$.pipe(switchMap(() => this.load(coords)))),
+      switchMap(coords =>
+        combineLatest([
+          this.media.yearRange$,
+          this.translate.onLangChange.pipe(startWith(undefined)),
+        ]).pipe(switchMap(() => this.load(coords))),
+      ),
     ),
     { initialValue: NO_MEDIA },
   );

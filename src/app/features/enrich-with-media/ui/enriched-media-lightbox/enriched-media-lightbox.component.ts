@@ -19,7 +19,7 @@ import { EnrichedMediaService } from '../../data/enriched-media.service';
 import {
   EnrichedMediaDetails,
   EnrichedMediaRef,
-  EnrichedMediaSummary,
+  LocalizedEnrichedMediaSummary,
   enrichedMediaKey,
 } from '../../data/enriched-media.models';
 
@@ -60,7 +60,7 @@ export class EnrichedMediaLightboxComponent implements OnInit {
 
   readonly entries = signal<LightboxEntry[]>(this.data.items.map(ref => this.toEntry(ref)));
   readonly selectedIndex = signal(this.data.startIndex);
-  readonly summaries = signal<ReadonlyMap<string, EnrichedMediaSummary>>(new Map());
+  readonly summaries = signal<ReadonlyMap<string, LocalizedEnrichedMediaSummary>>(new Map());
   readonly details = signal<ReadonlyMap<string, EnrichedMediaDetails>>(new Map());
   readonly settledDetails = signal<ReadonlySet<string>>(new Set());
   readonly settledSummaries = signal<ReadonlySet<string>>(new Set());

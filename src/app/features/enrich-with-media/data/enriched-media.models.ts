@@ -27,6 +27,10 @@ export interface EnrichedMediaSummary {
   year: string;
 }
 
+export interface LocalizedEnrichedMediaSummary extends EnrichedMediaSummary {
+  originalTitle: string;
+}
+
 export interface EnrichedMediaLicense {
   label: string;
   url: string;
