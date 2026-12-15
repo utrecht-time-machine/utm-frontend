@@ -2,8 +2,13 @@ import { ApplicationRef, EnvironmentInjector, Injectable, signal } from '@angula
 import mapboxgl from 'mapbox-gl';
 import { skip } from 'rxjs';
 import { CITY_CENTER } from '../../../services/map-constants';
+import { AnalyticsService } from '../../../services/analytics.service';
 import { MAP_CONTENT_LAYER_IDS, MAP_MARKER_LAYER_IDS } from '../../../services/map-layer-ids';
-import { EnrichedMediaLocation, EnrichedMediaRef } from '../data/enriched-media.models';
+import {
+  EnrichedMediaLocation,
+  EnrichedMediaRef,
+  enrichedMediaKey,
+} from '../data/enriched-media.models';
 import { EnrichedMediaService } from '../data/enriched-media.service';
 import { EnrichedMediaLightboxService } from '../ui/enriched-media-lightbox/enriched-media-lightbox.service';
 import { EnrichedMediaLegendControl } from './enriched-media-legend.control';
@@ -24,6 +29,7 @@ export class EnrichedMediaMapService {
     private readonly lightbox: EnrichedMediaLightboxService,
     private readonly environmentInjector: EnvironmentInjector,
     private readonly appRef: ApplicationRef,
+    private readonly analytics: AnalyticsService,
   ) {
     this.media.yearRange$.pipe(skip(1)).subscribe(() => void this.refresh(true));
   }
@@ -47,6 +53,9 @@ export class EnrichedMediaMapService {
   }
 
   setVisible(visible: boolean): void {
+    if (visible !== this.visible()) {
+      this.analytics.enrichedMediaLayerToggled(visible);
+    }
     this.visible.set(visible);
     if (visible && this.map && this.map.getZoom() < DOTS_MIN_ZOOM) {
       this.map.easeTo({ center: CITY_CENTER, zoom: DOTS_MIN_ZOOM });
@@ -94,6 +103,8 @@ export class EnrichedMediaMapService {
   }
 
   private open(location: EnrichedMediaLocation, shown?: EnrichedMediaRef): void {
-    this.lightbox.open([shown ?? location.previewRef], 0, this.media.getLocationItems(location));
+    const ref = shown ?? location.previewRef;
+    this.analytics.enrichedMediaOpened('map', enrichedMediaKey(ref));
+    this.lightbox.open([ref], 0, this.media.getLocationItems(location));
   }
 }

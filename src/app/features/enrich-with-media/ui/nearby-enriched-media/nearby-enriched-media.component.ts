@@ -2,6 +2,7 @@ import { Component, DestroyRef, computed, inject, input, signal, viewChild } fro
 import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { TranslateService } from '@ngx-translate/core';
 import { Observable, combineLatest, from, of, startWith, switchMap } from 'rxjs';
+import { AnalyticsService } from '../../../../services/analytics.service';
 import { PlatformService } from '../../../../services/platform.service';
 import { CarouselComponent } from '../../../../components/carousel/carousel.component';
 import { EnrichedMediaService } from '../../data/enriched-media.service';
@@ -45,6 +46,7 @@ export class NearbyEnrichedMediaComponent {
   private readonly destroyRef = inject(DestroyRef);
   private readonly platform = inject(PlatformService);
   private readonly lightbox = inject(EnrichedMediaLightboxService);
+  private readonly analytics = inject(AnalyticsService);
   private readonly carousel = viewChild(CarouselComponent);
   private readonly failedThumbnails = signal<ReadonlySet<string>>(new Set());
 
@@ -66,6 +68,10 @@ export class NearbyEnrichedMediaComponent {
   }
 
   open(index: number): void {
+    const ref = this.nearby().refs[index];
+    if (ref) {
+      this.analytics.enrichedMediaOpened('nearby', enrichedMediaKey(ref));
+    }
     this.lightbox
       .open(this.nearby().refs, index)
       .pipe(takeUntilDestroyed(this.destroyRef))

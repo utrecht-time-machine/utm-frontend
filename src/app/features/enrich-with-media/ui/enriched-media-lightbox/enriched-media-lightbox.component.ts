@@ -15,6 +15,7 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import EmblaCarousel, { EmblaCarouselType } from 'embla-carousel';
 import { filter } from 'rxjs';
+import { AnalyticsService } from '../../../../services/analytics.service';
 import { EnrichedMediaService } from '../../data/enriched-media.service';
 import {
   EnrichedMediaDetails,
@@ -48,12 +49,14 @@ export class EnrichedMediaLightboxComponent implements OnInit {
   private readonly data = inject<EnrichedMediaLightboxData>(DIALOG_DATA);
   private readonly dialogRef = inject<DialogRef<number>>(DialogRef);
   private readonly media = inject(EnrichedMediaService);
+  private readonly analytics = inject(AnalyticsService);
   private readonly zone = inject(NgZone);
   private readonly destroyRef = inject(DestroyRef);
   private readonly injector = inject(Injector);
   private readonly viewport = viewChild.required<ElementRef<HTMLElement>>('viewport');
   private readonly thumbnailStrip = viewChild.required<ElementRef<HTMLElement>>('thumbnailStrip');
   private readonly requestedDetails = new Set<string>();
+  private readonly viewedKeys = new Set<string>();
   private embla?: EmblaCarouselType;
   private thumbnailsPositioned = false;
   private destroyed = false;
@@ -70,6 +73,7 @@ export class EnrichedMediaLightboxComponent implements OnInit {
   readonly closing = signal(false);
 
   constructor() {
+    this.viewedKeys.add(enrichedMediaKey(this.data.items[this.data.startIndex]));
     afterNextRender(() => this.zone.runOutsideAngular(() => this.initCarousel()));
     this.dialogRef.keydownEvents
       .pipe(
@@ -202,9 +206,17 @@ export class EnrichedMediaLightboxComponent implements OnInit {
   private onSelect(): void {
     const index = this.embla?.selectedScrollSnap() ?? this.selectedIndex();
     this.selectedIndex.set(index);
+    this.trackView(this.entries()[index]?.key);
     this.zoomed.set(false);
     this.centerThumbnail(index);
     [index, index + 1, index - 1].forEach(neighbour => this.loadDetails(neighbour));
+  }
+
+  private trackView(key: string | undefined): void {
+    if (key && !this.viewedKeys.has(key)) {
+      this.viewedKeys.add(key);
+      this.analytics.enrichedMediaViewed(key);
+    }
   }
 
   private centerThumbnail(index: number): void {
